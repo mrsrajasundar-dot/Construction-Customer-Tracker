@@ -4,20 +4,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Apartment & Construction Customer Tracker</title>
-  
+  <title>Site Visit Tracker</title>
+
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  
+
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  
-  <!-- SheetJS for real Excel (.xlsx) Export -->
+
+  <!-- SheetJS for Excel (.xlsx) Export -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
   <script>
@@ -40,38 +40,46 @@
     }
   </script>
 </head>
-<body class="bg-gray-50 text-slate-800 font-sans min-h-screen flex flex-col selection:bg-red-100 selection:text-red-800">
+<body class="bg-white text-slate-800 font-sans min-h-screen flex flex-col selection:bg-red-100 selection:text-red-800">
 
-  <!-- Top Header Banner (Red & White Theme) -->
+  <!-- ========================================== -->
+  <!-- TOP HEADER BANNER (RED & WHITE THEME)      -->
+  <!-- ========================================== -->
   <header class="bg-gradient-to-r from-[#D32F2F] to-[#B71C1C] text-white shadow-lg sticky top-0 z-30">
-    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between">
+    <div class="max-w-3xl mx-auto px-4 py-4 flex items-center justify-between gap-2">
       <div class="flex items-center space-x-3">
-        <div class="w-10 h-10 bg-white text-[#D32F2F] rounded-xl flex items-center justify-center shadow-sm">
-          <i class="fa-solid fa-building-user text-xl"></i>
+        <div class="w-11 h-11 bg-white text-[#D32F2F] rounded-2xl flex items-center justify-center shadow-md shrink-0">
+          <i class="fa-solid fa-location-dot text-xl"></i>
         </div>
         <div>
-          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">Apartment Tracker</h1>
-          <p class="text-xs text-red-100 font-medium">Lead & Site Requirement Manager</p>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">Site Visit Tracker</h1>
+          <p class="text-xs text-red-100 font-medium">Daily Customer &amp; Site Visit Log</p>
         </div>
       </div>
 
-      <!-- Total Entries Pill -->
-      <div class="bg-white/15 backdrop-blur-sm border border-white/25 rounded-full px-3.5 py-1.5 flex items-center space-x-2">
-        <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
-        <span class="text-xs sm:text-sm font-semibold">Saved: <span id="headerTotalCount" class="font-extrabold">0</span></span>
+      <!-- Saved Status & Total Count Pill -->
+      <div class="flex flex-col items-end space-y-1">
+        <div class="bg-white text-[#D32F2F] rounded-full px-3.5 py-1 flex items-center space-x-1.5 shadow-sm">
+          <i class="fa-solid fa-database text-xs"></i>
+          <span class="text-xs sm:text-sm font-extrabold">Visits: <span id="headerTotalCount">0</span></span>
+        </div>
+        <span id="storageStatusBadge" class="text-[11px] font-semibold text-red-100 flex items-center space-x-1">
+          <i class="fa-solid fa-circle-check text-emerald-300"></i>
+          <span>Saved to Device</span>
+        </span>
       </div>
     </div>
 
-    <!-- Primary Navigation Tabs: New Entry vs Old Entries -->
+    <!-- Navigation Tabs: New Entry vs Old Entries -->
     <div class="max-w-3xl mx-auto px-4 pb-3">
-      <div class="grid grid-cols-2 gap-2 bg-[#9A0007]/50 p-1.5 rounded-xl border border-white/15">
-        <button id="tabNewEntry" onclick="switchTab('new')"
+      <div class="grid grid-cols-2 gap-2 bg-[#8E0000]/50 p-1.5 rounded-xl border border-white/20">
+        <button id="tabNewEntry" type="button" onclick="switchTab('new')"
           class="flex items-center justify-center space-x-2 py-2.5 px-3 rounded-lg font-bold text-sm transition-all duration-200 bg-white text-[#D32F2F] shadow">
           <i class="fa-solid fa-plus-circle"></i>
           <span id="tabNewLabel">New Entry</span>
         </button>
-        <button id="tabOldEntry" onclick="switchTab('old')"
-          class="flex items-center justify-center space-x-2 py-2.5 px-3 rounded-lg font-bold text-sm transition-all duration-200 text-white hover:bg-white/10">
+        <button id="tabOldEntry" type="button" onclick="switchTab('old')"
+          class="flex items-center justify-center space-x-2 py-2.5 px-3 rounded-lg font-bold text-sm transition-all duration-200 text-white hover:bg-white/15">
           <i class="fa-solid fa-folder-open"></i>
           <span>Old Entries (<span id="tabOldCount">0</span>)</span>
         </button>
@@ -83,47 +91,60 @@
   <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-md pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
     <div id="toastBox" class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center space-x-3 border-l-4 border-[#D32F2F]">
       <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400 text-lg"></i>
-      <p id="toastMessage" class="text-sm font-medium flex-1">Saved successfully!</p>
+      <p id="toastMessage" class="text-sm font-medium flex-1">Saved to Device!</p>
     </div>
   </div>
 
-  <!-- Main Content Area -->
-  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6">
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-6 bg-gray-50/60">
 
     <!-- ========================================== -->
     <!-- VIEW 1: NEW ENTRY / EDIT ENTRY FORM        -->
     <!-- ========================================== -->
     <section id="viewNewEntry" class="block">
-      <div class="bg-white rounded-2xl shadow-sm border border-red-100 overflow-hidden">
+      <div class="bg-white rounded-2xl shadow-md border-2 border-red-100 overflow-hidden">
         <!-- Card Header -->
-        <div class="bg-red-50/80 border-b border-red-100 px-5 py-4 flex items-center justify-between">
+        <div id="formBanner" class="bg-red-50 border-b border-red-100 px-5 py-4 flex items-center justify-between">
           <div class="flex items-center space-x-2.5">
-            <span id="formModeBadge" class="px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider bg-[#D32F2F] text-white">
-              New
+            <span id="formModeBadge" class="px-2.5 py-1 rounded-md text-xs font-extrabold uppercase tracking-wider bg-[#D32F2F] text-white">
+              New Visit
             </span>
-            <h2 id="formTitle" class="text-base sm:text-lg font-bold text-slate-800">Add Customer Details</h2>
+            <h2 id="formTitle" class="text-base sm:text-lg font-bold text-slate-800">Add Site Visit Details</h2>
           </div>
           <button id="cancelEditBtn" onclick="cancelEditMode()" type="button"
-            class="hidden text-xs font-semibold text-red-700 bg-white border border-red-200 hover:bg-red-50 px-3 py-1.5 rounded-lg transition">
+            class="hidden text-xs font-bold text-[#D32F2F] bg-white border border-red-300 hover:bg-red-50 px-3 py-1.5 rounded-lg transition shadow-2xs">
             <i class="fa-solid fa-xmark mr-1"></i> Cancel Edit
           </button>
         </div>
 
         <!-- Form Body -->
-        <form id="customerForm" onsubmit="handleFormSubmit(event)" class="p-5 space-y-5">
+        <form id="siteVisitForm" onsubmit="handleFormSubmit(event)" class="p-5 space-y-5">
           <input type="hidden" id="editRecordId" value="" />
 
-          <!-- Row 1: Date & Mobile Number -->
+          <!-- Row 1: Date (DD-MM-YYYY) & Mobile Number -->
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <!-- Date -->
+            <!-- Date Input strictly formatted DD-MM-YYYY + Synced Native Calendar Picker -->
             <div>
-              <label for="entryDate" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                Date <span class="text-[#D32F2F]">*</span>
+              <label for="entryDateText" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                Date (DD-MM-YYYY) <span class="text-[#D32F2F]">*</span>
               </label>
-              <div class="relative">
-                <input type="date" id="entryDate" required
-                  class="w-full px-3.5 py-3 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#D32F2F] focus:border-[#D32F2F] focus:bg-white transition" />
+              <div class="relative flex items-center">
+                <input type="text" id="entryDateText" inputmode="numeric" maxlength="10"
+                  placeholder="DD-MM-YYYY" required
+                  oninput="handleDateTextMask(this)"
+                  onblur="validateAndNormalizeDateInput(this)"
+                  class="w-full pl-3.5 pr-11 py-3 bg-white border border-gray-300 rounded-xl text-sm font-bold text-slate-800 tracking-wide focus:outline-none focus:ring-2 focus:ring-[#D32F2F] focus:border-[#D32F2F] transition" />
+                
+                <!-- Calendar Picker Button Overlay -->
+                <button type="button" onclick="openNativePicker('entryDatePicker')" title="Pick Date from Calendar"
+                  class="absolute right-2 w-8 h-8 rounded-lg bg-red-50 text-[#D32F2F] hover:bg-red-100 flex items-center justify-center transition">
+                  <i class="fa-regular fa-calendar-days text-base"></i>
+                </button>
+                <input type="date" id="entryDatePicker" tabindex="-1"
+                  onchange="syncPickerToText(this, 'entryDateText')"
+                  class="sr-only" />
               </div>
+              <p class="text-[11px] text-slate-400 mt-1">Format: DD-MM-YYYY (e.g., 16-12-2026)</p>
             </div>
 
             <!-- Mobile Number -->
@@ -136,7 +157,7 @@
                 <input type="tel" id="mobileNumber" inputmode="numeric" maxlength="10" pattern="[0-9]{10}"
                   placeholder="9876543210" required
                   oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)"
-                  class="w-full pl-12 pr-3.5 py-3 bg-gray-50 border border-gray-300 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#D32F2F] focus:border-[#D32F2F] focus:bg-white transition" />
+                  class="w-full pl-12 pr-3.5 py-3 bg-white border border-gray-300 rounded-xl text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#D32F2F] focus:border-[#D32F2F] transition" />
               </div>
             </div>
           </div>
@@ -147,13 +168,13 @@
               Customer Name <span class="text-[#D32F2F]">*</span>
             </label>
             <div class="relative">
-              <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-              <input type="text" id="customerName" placeholder="Enter full name (e.g., Karthik / Suresh)" required
-                class="w-full pl-10 pr-3.5 py-3 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#D32F2F] focus:border-[#D32F2F] focus:bg-white transition" />
+              <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-[#D32F2F] text-sm"></i>
+              <input type="text" id="customerName" placeholder="Enter customer full name" required
+                class="w-full pl-10 pr-3.5 py-3 bg-white border border-gray-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#D32F2F] focus:border-[#D32F2F] transition" />
             </div>
           </div>
 
-          <!-- Row 3: Customer Group Dropdown -->
+          <!-- Row 3: Customer Group -->
           <div>
             <label for="customerGroup" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
               Customer Group <span class="text-[#D32F2F]">*</span>
@@ -161,7 +182,7 @@
             <div class="relative">
               <i class="fa-solid fa-helmet-safety absolute left-3.5 top-1/2 -translate-y-1/2 text-[#D32F2F] text-sm"></i>
               <select id="customerGroup" required
-                class="w-full pl-10 pr-10 py-3 bg-gray-50 border border-gray-300 rounded-xl text-sm font-semibold text-slate-800 appearance-none focus:outline-none focus:ring-2 focus:ring-[#D32F2F] focus:border-[#D32F2F] focus:bg-white transition">
+                class="w-full pl-10 pr-10 py-3 bg-white border border-gray-300 rounded-xl text-sm font-semibold text-slate-800 appearance-none focus:outline-none focus:ring-2 focus:ring-[#D32F2F] focus:border-[#D32F2F] transition">
                 <option value="" disabled selected>-- Select Customer Group --</option>
                 <option value="Engineer">Engineer</option>
                 <option value="Builder">Builder</option>
@@ -181,52 +202,48 @@
               Requirement Department <span class="text-[#D32F2F]">*</span>
             </label>
             <div class="relative">
-              <i class="fa-solid fa-layer-group absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-              <input type="text" id="requirementDept" list="deptSuggestions"
-                placeholder="Type or pick department (e.g., Electrical, Plumbing, Tiles...)" required
-                class="w-full pl-10 pr-3.5 py-3 bg-gray-50 border border-gray-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#D32F2F] focus:border-[#D32F2F] focus:bg-white transition" />
-              <datalist id="deptSuggestions">
-                <option value="Electrical & Lighting">
-                <option value="Plumbing & Sanitaryware">
-                <option value="Tiles & Flooring">
-                <option value="Paints & Putty">
-                <option value="Cement & Steel">
-                <option value="Hardware & Fittings">
-                <option value="Woodwork & Carpentry">
-                <option value="Full Apartment Package">
-              </datalist>
+              <i class="fa-solid fa-layer-group absolute left-3.5 top-1/2 -translate-y-1/2 text-[#D32F2F] text-sm"></i>
+              <input type="text" id="requirementDept"
+                placeholder="Type or tap department chips below..." required
+                class="w-full pl-10 pr-3.5 py-3 bg-white border border-gray-300 rounded-xl text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#D32F2F] focus:border-[#D32F2F] transition" />
             </div>
 
-            <!-- Quick Tap Chips for Requirement Department -->
+            <!-- Quick-Select Department Chips -->
             <div class="flex flex-wrap gap-1.5 mt-2.5">
-              <button type="button" onclick="setDeptChip('Electrical')" class="text-xs bg-red-50 hover:bg-red-100 text-[#B71C1C] font-medium px-2.5 py-1 rounded-lg border border-red-200 transition">+ Electrical</button>
-              <button type="button" onclick="setDeptChip('Plumbing')" class="text-xs bg-red-50 hover:bg-red-100 text-[#B71C1C] font-medium px-2.5 py-1 rounded-lg border border-red-200 transition">+ Plumbing</button>
-              <button type="button" onclick="setDeptChip('Tiles & Sanitary')" class="text-xs bg-red-50 hover:bg-red-100 text-[#B71C1C] font-medium px-2.5 py-1 rounded-lg border border-red-200 transition">+ Tiles & Sanitary</button>
-              <button type="button" onclick="setDeptChip('Paints & Hardware')" class="text-xs bg-red-50 hover:bg-red-100 text-[#B71C1C] font-medium px-2.5 py-1 rounded-lg border border-red-200 transition">+ Paints & Hardware</button>
-              <button type="button" onclick="setDeptChip('Carpentry')" class="text-xs bg-red-50 hover:bg-red-100 text-[#B71C1C] font-medium px-2.5 py-1 rounded-lg border border-red-200 transition">+ Carpentry</button>
+              <button type="button" onclick="toggleDeptChip('Sanitaryware')" class="text-xs bg-red-50 hover:bg-[#D32F2F] hover:text-white text-[#B71C1C] font-semibold px-2.5 py-1 rounded-lg border border-red-200 transition">+ Sanitaryware</button>
+              <button type="button" onclick="toggleDeptChip('Bath Fittings')" class="text-xs bg-red-50 hover:bg-[#D32F2F] hover:text-white text-[#B71C1C] font-semibold px-2.5 py-1 rounded-lg border border-red-200 transition">+ Bath Fittings</button>
+              <button type="button" onclick="toggleDeptChip('Electrical')" class="text-xs bg-red-50 hover:bg-[#D32F2F] hover:text-white text-[#B71C1C] font-semibold px-2.5 py-1 rounded-lg border border-red-200 transition">+ Electrical</button>
+              <button type="button" onclick="toggleDeptChip('Plumbing')" class="text-xs bg-red-50 hover:bg-[#D32F2F] hover:text-white text-[#B71C1C] font-semibold px-2.5 py-1 rounded-lg border border-red-200 transition">+ Plumbing</button>
+              <button type="button" onclick="toggleDeptChip('Tiles')" class="text-xs bg-red-50 hover:bg-[#D32F2F] hover:text-white text-[#B71C1C] font-semibold px-2.5 py-1 rounded-lg border border-red-200 transition">+ Tiles</button>
+              <button type="button" onclick="toggleDeptChip('Paints')" class="text-xs bg-red-50 hover:bg-[#D32F2F] hover:text-white text-[#B71C1C] font-semibold px-2.5 py-1 rounded-lg border border-red-200 transition">+ Paints</button>
+              <button type="button" onclick="toggleDeptChip('Hardware')" class="text-xs bg-red-50 hover:bg-[#D32F2F] hover:text-white text-[#B71C1C] font-semibold px-2.5 py-1 rounded-lg border border-red-200 transition">+ Hardware</button>
+              <button type="button" onclick="toggleDeptChip('Cement & Steel')" class="text-xs bg-red-50 hover:bg-[#D32F2F] hover:text-white text-[#B71C1C] font-semibold px-2.5 py-1 rounded-lg border border-red-200 transition">+ Cement &amp; Steel</button>
+              <button type="button" onclick="toggleDeptChip('Plywood & Woodwork')" class="text-xs bg-red-50 hover:bg-[#D32F2F] hover:text-white text-[#B71C1C] font-semibold px-2.5 py-1 rounded-lg border border-red-200 transition">+ Plywood &amp; Woodwork</button>
             </div>
           </div>
 
-          <!-- Submit Button -->
-          <div class="pt-2 flex flex-col sm:flex-row gap-3">
+          <!-- Save Button -->
+          <div class="pt-2">
             <button type="submit" id="submitBtn"
-              class="flex-1 bg-[#D32F2F] hover:bg-[#B71C1C] active:scale-[0.99] text-white font-bold py-3.5 px-6 rounded-xl shadow-md shadow-red-200 transition flex items-center justify-center space-x-2 text-base">
+              class="w-full bg-[#D32F2F] hover:bg-[#B71C1C] active:scale-[0.99] text-white font-extrabold py-3.5 px-6 rounded-xl shadow-md shadow-red-200 transition flex items-center justify-center space-x-2 text-base">
               <i class="fa-solid fa-floppy-disk"></i>
-              <span id="submitBtnText">Save Entry</span>
+              <span id="submitBtnText">Save Site Visit</span>
             </button>
           </div>
         </form>
       </div>
 
-      <!-- Quick Action Strip below form -->
-      <div class="mt-5 bg-white rounded-2xl p-4 border border-gray-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div class="text-xs text-slate-500 flex items-center space-x-2">
-          <i class="fa-solid fa-shield-halved text-[#D32F2F] text-base"></i>
-          <span>Auto-saved in browser storage. Data stays safe even after refresh.</span>
+      <!-- Persistent Storage Assurance Card -->
+      <div class="mt-4 bg-white rounded-2xl p-4 border border-red-100 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div class="text-xs text-slate-600 flex items-center space-x-2.5">
+          <div class="w-8 h-8 rounded-full bg-red-50 text-[#D32F2F] flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <span>All entries are saved permanently on this device. Refreshing the page will not delete your records.</span>
         </div>
         <button type="button" onclick="switchTab('old')"
-          class="w-full sm:w-auto text-xs font-bold text-[#D32F2F] bg-red-50 hover:bg-red-100 px-4 py-2 rounded-xl transition">
-          View All Saved Entries <i class="fa-solid fa-arrow-right ml-1"></i>
+          class="w-full sm:w-auto shrink-0 text-xs font-bold text-[#D32F2F] bg-red-50 hover:bg-red-100 border border-red-200 px-4 py-2.5 rounded-xl transition">
+          View Old Entries <i class="fa-solid fa-arrow-right ml-1"></i>
         </button>
       </div>
     </section>
@@ -237,26 +254,44 @@
     <section id="viewOldEntries" class="hidden space-y-5">
 
       <!-- Export & WhatsApp Report Action Bar -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-red-100 space-y-3">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border-2 border-red-100 space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Report & Export Tools</h3>
-          <span id="filteredBadge" class="text-xs font-semibold text-[#D32F2F] bg-red-50 px-2.5 py-0.5 rounded-full">Showing All</span>
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Reports &amp; Export</h3>
+          <span id="filteredBadge" class="text-xs font-bold text-[#D32F2F] bg-red-50 border border-red-200 px-2.5 py-0.5 rounded-full">Showing All</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <!-- Excel Download Button -->
           <button type="button" onclick="exportToExcel()"
-            class="w-full bg-white hover:bg-red-50 text-[#D32F2F] border-2 border-[#D32F2F] font-bold py-3 px-4 rounded-xl transition flex items-center justify-center space-x-2 shadow-sm active:scale-[0.99]">
+            class="w-full bg-white hover:bg-red-50 text-[#D32F2F] border-2 border-[#D32F2F] font-bold py-3 px-4 rounded-xl transition flex items-center justify-center space-x-2 shadow-xs active:scale-[0.99]">
             <i class="fa-solid fa-file-excel text-lg"></i>
-            <span>Download Excel (.xlsx)</span>
+            <span>Export Excel (.xlsx)</span>
           </button>
 
           <!-- WhatsApp Report Button -->
           <button type="button" onclick="openWhatsAppModal()"
-            class="w-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold py-3 px-4 rounded-xl transition flex items-center justify-center space-x-2 shadow-sm shadow-emerald-200 active:scale-[0.99]">
+            class="w-full bg-[#25D366] hover:bg-[#1ebe5d] text-white font-bold py-3 px-4 rounded-xl transition flex items-center justify-center space-x-2 shadow-sm active:scale-[0.99]">
             <i class="fa-brands fa-whatsapp text-xl"></i>
-            <span>Send WhatsApp Report</span>
+            <span>WhatsApp Report</span>
           </button>
+        </div>
+
+        <!-- JSON Backup Export / Import Strip -->
+        <div class="pt-2 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="text-slate-500 font-medium"><i class="fa-solid fa-hard-drive text-[#D32F2F] mr-1"></i> Device Backup:</span>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="exportJsonBackup()"
+              class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-slate-700 font-semibold transition flex items-center space-x-1">
+              <i class="fa-solid fa-download text-[11px]"></i>
+              <span>Backup JSON</span>
+            </button>
+            <label for="importJsonInput"
+              class="cursor-pointer px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-[#D32F2F] border border-red-200 font-semibold transition flex items-center space-x-1">
+              <i class="fa-solid fa-upload text-[11px]"></i>
+              <span>Restore JSON</span>
+            </label>
+            <input type="file" id="importJsonInput" accept=".json,application/json" onchange="importJsonBackup(event)" class="hidden" />
+          </div>
         </div>
       </div>
 
@@ -267,11 +302,11 @@
           <div class="sm:col-span-2 relative">
             <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
             <input type="text" id="searchInput" oninput="renderEntries()"
-              placeholder="Search name, mobile, or department..."
+              placeholder="Search customer name, mobile, or department..."
               class="w-full pl-10 pr-3.5 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#D32F2F] focus:bg-white transition" />
           </div>
 
-          <!-- Group Filter -->
+          <!-- Customer Group Filter -->
           <div>
             <select id="filterGroup" onchange="renderEntries()"
               class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#D32F2F] focus:bg-white transition">
@@ -287,70 +322,9 @@
           </div>
         </div>
 
-        <!-- Date Filter Row -->
+        <!-- Date Filter Row (DD-MM-YYYY) -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
           <div class="flex items-center space-x-2">
-            <label for="filterDate" class="text-xs font-bold text-slate-500">Filter Date:</label>
-            <input type="date" id="filterDate" onchange="renderEntries()"
-              class="px-2.5 py-1.5 bg-gray-50 border border-gray-300 rounded-lg text-xs font-semibold text-slate-700 focus:outline-none focus:ring-1 focus:ring-[#D32F2F]" />
-          </div>
-          <button type="button" onclick="resetFilters()"
-            class="text-xs font-semibold text-[#D32F2F] hover:underline">
-            Reset Filters
-          </button>
-        </div>
-      </div>
-
-      <!-- Entries List Container -->
-      <div id="entriesList" class="space-y-3">
-        <!-- Cards injected dynamically via JavaScript -->
-      </div>
-
-      <!-- Empty State -->
-      <div id="emptyState" class="hidden bg-white rounded-2xl p-10 text-center border border-dashed border-red-200">
-        <div class="w-16 h-16 bg-red-50 text-[#D32F2F] rounded-full flex items-center justify-center mx-auto mb-3">
-          <i class="fa-solid fa-clipboard-list text-2xl"></i>
-        </div>
-        <h3 class="text-base font-bold text-slate-800">No Customer Entries Found</h3>
-        <p class="text-xs text-slate-500 mt-1 max-w-xs mx-auto">Add a new apartment lead or adjust your search/date filters.</p>
-        <button type="button" onclick="switchTab('new')"
-          class="mt-4 bg-[#D32F2F] hover:bg-[#B71C1C] text-white text-xs font-bold px-5 py-2.5 rounded-xl transition">
-          + Add First Entry
-        </button>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- ========================================== -->
-  <!-- MODAL: WHATSAPP REPORT PREVIEW & SEND      -->
-  <!-- ========================================== -->
-  <div id="whatsappModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl border border-red-100 overflow-hidden animate-fadeIn">
-      <div class="bg-[#D32F2F] text-white px-5 py-4 flex items-center justify-between">
-        <div class="flex items-center space-x-2">
-          <i class="fa-brands fa-whatsapp text-xl"></i>
-          <h3 class="font-bold text-base">WhatsApp Report Preview</h3>
-        </div>
-        <button type="button" onclick="closeWhatsAppModal()" class="text-white/80 hover:text-white p-1">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-
-      <div class="p-5 space-y-4">
-        <!-- Optional Target WhatsApp Number -->
-        <div>
-          <label for="waTargetNumber" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">
-            Send to Specific WhatsApp Number (Optional)
-          </label>
-          <div class="flex items-center">
-            <span class="px-3 py-2.5 bg-gray-100 border border-r-0 border-gray-300 rounded-l-xl text-xs font-bold text-slate-600">+91</span>
-            <input type="tel" id="waTargetNumber" maxlength="10" placeholder="Leave blank to choose contact in WhatsApp"
-              oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 10)"
-              class="w-full px-3 py-2.5 bg-gray-50 border border-gray-300 rounded-r-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-[#D32F2F]" />
-          </div>
-        </div>
-
-        <!-- Formatted Report Textarea -->
-        <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-6
+            <label for="filterDateText" class="text-xs font-bold text-slate-600">Filter Date:</label>
+            <div class="relative flex items-center">
+              <input t
