@@ -212,6 +212,7 @@ function drawAll(){
   if(!l.length){b.innerHTML='<div class="card" style="text-align:center;color:#666">No entries found.</div>';return}
   for(var i=0;i<l.length;i++)b.appendChild(card(l[i]));
 }
+function csvEsc(v){return'"'+String(v||"").replace(/"/g,'""')+'"'}
 $("sBtn").onclick=onSave;
 $("tNew").onclick=function(){tab("new")};
 $("tOld").onclick=function(){tab("old")};
@@ -225,9 +226,17 @@ var ch=$("chips").querySelectorAll(".chip");
 for(var i=0;i<ch.length;i++)ch[i].onclick=function(){$("rDept").value=this.textContent};
 $("xlBtn").onclick=function(){
   var l=flt();if(!l.length)return alert("No entries!");
-  var h='<table border="1"><tr><th>S.No</th><th>Date</th><th>Customer Name</th><th>Mobile Number</th><th>Customer Group</th><th>Requirement Department</th></tr>';
-  for(var i=0;i<l.length;i++)h+='<tr><td>'+(i+1)+'</td><td>'+l[i].date+'</td><td>'+l[i].name+'</td><td>'+l[i].mob+'</td><td>'+l[i].grp+'</td><td>'+l[i].dept+'</td></tr>';
-  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([h+'</table>'],{type:"application/vnd.ms-excel"}));a.download="Site_Visit_Report_"+dmy(todayISO())+".xls";a.click();
+  var rows=["S.No,Date,Customer Name,Mobile Number,Customer Group,Requirement Department"];
+  for(var i=0;i<l.length;i++){
+    rows.push([i+1,csvEsc(l[i].date),csvEsc(l[i].name),csvEsc(l[i].mob),csvEsc(l[i].grp),csvEsc(l[i].dept)].join(","));
+  }
+  var blob=new Blob(["\uFEFF"+rows.join("\r\n")],{type:"text/csv;charset=utf-8;"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="Site_Visit_Report_"+dmy(todayISO())+".csv";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
 };
 $("waBtn").onclick=function(){
   var l=flt();if(!l.length)return alert("No entries!");
