@@ -2,9 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Site Visit Tracker</title>
-  <!-- SheetJS for Excel (.xlsx) Export -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
@@ -13,90 +12,74 @@
       --red-light: #FFEBEE;
       --red-border: #FFCDD2;
       --white: #FFFFFF;
-      --bg: #F8F9FA;
+      --bg: #F5F6F8;
       --text: #1F2937;
       --muted: #6B7280;
-      --green: #16A34A;
-      --whatsapp: #25D366;
-      --radius: 14px;
-      --shadow: 0 4px 14px rgba(211, 47, 47, 0.10);
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
     }
 
     body {
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      padding-bottom: 40px;
+      padding-bottom: 50px;
     }
 
-    /* Header */
     .header {
-      background: linear-gradient(135deg, var(--red) 0%, var(--red-dark) 100%);
+      background: linear-gradient(135deg, var(--red), var(--red-dark));
       color: var(--white);
-      padding: 18px 16px 22px;
-      border-bottom-left-radius: 22px;
-      border-bottom-right-radius: 22px;
-      box-shadow: 0 4px 16px rgba(183, 28, 28, 0.25);
-      position: sticky;
-      top: 0;
-      z-index: 100;
+      padding: 16px;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      box-shadow: 0 4px 12px rgba(183, 28, 28, 0.25);
     }
 
-    .header-top {
+    .header-inner {
+      max-width: 600px;
+      margin: 0 auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      max-width: 600px;
-      margin: 0 auto;
     }
 
     .header h1 {
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       font-weight: 800;
-      letter-spacing: 0.3px;
     }
 
     .header p {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       opacity: 0.9;
-      margin-top: 2px;
     }
 
-    .count-badge {
+    .badge {
       background: var(--white);
       color: var(--red);
       font-weight: 800;
       font-size: 0.85rem;
       padding: 6px 12px;
       border-radius: 999px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
     }
 
-    /* Container */
     .container {
       max-width: 600px;
       margin: 14px auto 0;
       padding: 0 14px;
     }
 
-    /* Tabs */
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       background: var(--white);
       padding: 6px;
-      border-radius: var(--radius);
+      border-radius: 14px;
       border: 1.5px solid var(--red-border);
-      box-shadow: var(--shadow);
       margin-bottom: 14px;
     }
 
@@ -104,27 +87,24 @@
       border: none;
       background: transparent;
       color: var(--red);
-      font-weight: 700;
+      font-weight: 800;
       font-size: 0.95rem;
-      padding: 11px 10px;
+      padding: 11px;
       border-radius: 10px;
       cursor: pointer;
-      transition: all 0.2s ease;
     }
 
     .tab-btn.active {
       background: var(--red);
       color: var(--white);
-      box-shadow: 0 3px 10px rgba(211, 47, 47, 0.3);
     }
 
-    /* Card */
     .card {
       background: var(--white);
-      border-radius: var(--radius);
-      padding: 18px 16px;
+      border-radius: 14px;
+      padding: 16px;
       border: 1.5px solid var(--red-border);
-      box-shadow: var(--shadow);
+      box-shadow: 0 3px 10px rgba(211, 47, 47, 0.08);
       margin-bottom: 14px;
     }
 
@@ -132,22 +112,41 @@
       font-size: 1.05rem;
       font-weight: 800;
       color: var(--red);
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .status-msg {
+      display: none;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 12px;
+    }
+
+    .status-msg.success {
+      display: block;
+      background: #DCFCE7;
+      color: #166534;
+      border: 1px solid #86EFAC;
+    }
+
+    .status-msg.error {
+      display: block;
+      background: #FEE2E2;
+      color: #991B1B;
+      border: 1px solid #FCA5A5;
     }
 
     .edit-banner {
       display: none;
       background: #FEF3C7;
       color: #92400E;
-      border: 1px solid #F59E0B;
       padding: 10px 12px;
       border-radius: 10px;
-      font-size: 0.85rem;
       font-weight: 700;
-      margin-bottom: 14px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
       justify-content: space-between;
       align-items: center;
     }
@@ -156,92 +155,53 @@
       display: flex;
     }
 
-    .cancel-edit-btn {
-      background: #92400E;
-      color: #FFF;
-      border: none;
-      padding: 4px 10px;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    /* Form Fields */
     .field {
-      margin-bottom: 14px;
+      margin-bottom: 13px;
     }
 
     .field label {
       display: block;
       font-size: 0.85rem;
       font-weight: 700;
-      color: var(--text);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
 
-    .field label span.req {
+    .req {
       color: var(--red);
     }
 
-    .input-box, select.input-box {
+    .input-box {
       width: 100%;
-      padding: 12px 13px;
+      padding: 12px;
       border: 1.5px solid #D1D5DB;
       border-radius: 10px;
-      font-size: 0.98rem;
-      color: var(--text);
+      font-size: 1rem;
       background: var(--white);
-      outline: none;
-      transition: border-color 0.2s;
+      color: var(--text);
     }
 
     .input-box:focus {
+      outline: none;
       border-color: var(--red);
-      box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.12);
     }
 
-    /* Date Picker Wrapper */
-    .date-picker-wrap {
-      position: relative;
+    .date-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      border: 1.5px solid #D1D5DB;
-      border-radius: 10px;
-      background: var(--white);
-      padding: 10px 13px;
-      cursor: pointer;
+      gap: 8px;
     }
 
-    .date-picker-wrap:focus-within {
-      border-color: var(--red);
-      box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.12);
-    }
-
-    .date-picker-wrap input[type="date"] {
-      border: none;
-      outline: none;
-      font-size: 0.98rem;
-      color: var(--text);
-      background: transparent;
-      width: 100%;
-      cursor: pointer;
-    }
-
-    .ddmmyyyy-pill {
+    .ddmmyyyy-tag {
       background: var(--red-light);
       color: var(--red);
-      border: 1px solid var(--red-border);
+      border: 1.5px solid var(--red-border);
       font-weight: 800;
-      font-size: 0.82rem;
-      padding: 4px 10px;
-      border-radius: 8px;
+      font-size: 0.88rem;
+      padding: 12px 12px;
+      border-radius: 10px;
       white-space: nowrap;
-      margin-left: 8px;
     }
 
-    /* Quick Dept Chips */
     .chips {
       display: flex;
       flex-wrap: wrap;
@@ -253,135 +213,126 @@
       background: var(--red-light);
       color: var(--red);
       border: 1px solid var(--red-border);
-      padding: 5px 10px;
+      padding: 6px 11px;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .chip:active {
+    .btn-save {
+      width: 100%;
       background: var(--red);
       color: var(--white);
-    }
-
-    /* Buttons */
-    .btn {
-      width: 100%;
       border: none;
-      border-radius: 11px;
-      padding: 13px 16px;
-      font-size: 1rem;
+      border-radius: 12px;
+      padding: 15px;
+      font-size: 1.05rem;
       font-weight: 800;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform 0.1s, opacity 0.2s;
+      margin-top: 4px;
+      box-shadow: 0 4px 12px rgba(211, 47, 47, 0.3);
     }
 
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-red {
-      background: var(--red);
-      color: var(--white);
-      box-shadow: 0 4px 12px rgba(211, 47, 47, 0.28);
-    }
-
-    .btn-outline-red {
-      background: var(--white);
-      color: var(--red);
-      border: 1.5px solid var(--red);
-      margin-top: 10px;
-      font-size: 0.9rem;
-      padding: 10px 14px;
+    .btn-save:active {
+      background: var(--red-dark);
     }
 
     .action-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .btn-excel {
       background: #15803D;
       color: var(--white);
-      font-size: 0.88rem;
-      padding: 12px 10px;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
     }
 
-    .btn-whatsapp {
+    .btn-wa {
       background: #128C7E;
       color: var(--white);
-      font-size: 0.88rem;
-      padding: 12px 10px;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
     }
 
-    /* Filters */
-    .filter-grid {
+    .filter-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin-top: 8px;
     }
 
-    /* Entry List */
+    .btn-reset {
+      width: 100%;
+      background: var(--white);
+      color: var(--red);
+      border: 1.5px solid var(--red);
+      border-radius: 10px;
+      padding: 9px;
+      font-weight: 700;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+
     .entry-card {
       background: var(--white);
       border: 1.5px solid var(--red-border);
       border-left: 5px solid var(--red);
       border-radius: 12px;
-      padding: 13px 14px;
+      padding: 13px;
       margin-bottom: 10px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
     }
 
     .entry-top {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: 8px;
     }
 
     .entry-name {
       font-size: 1.02rem;
       font-weight: 800;
-      color: var(--text);
     }
 
     .entry-date {
-      font-size: 0.78rem;
-      font-weight: 800;
-      color: var(--red);
       background: var(--red-light);
+      color: var(--red);
+      font-weight: 800;
+      font-size: 0.8rem;
       padding: 3px 8px;
       border-radius: 6px;
-      white-space: nowrap;
     }
 
-    .entry-meta {
+    .entry-body {
       margin-top: 6px;
       font-size: 0.88rem;
-      color: #374151;
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
-    .group-tag {
-      display: inline-block;
+    .group-pill {
       background: var(--red);
       color: var(--white);
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 700;
       padding: 2px 9px;
       border-radius: 999px;
-      margin-right: 6px;
+      margin-right: 5px;
     }
 
-    .entry-actions {
+    .entry-btns {
       display: flex;
       gap: 8px;
       margin-top: 10px;
@@ -391,62 +342,19 @@
 
     .mini-btn {
       flex: 1;
-      padding: 7px 10px;
+      padding: 8px;
       border-radius: 8px;
       font-size: 0.82rem;
       font-weight: 700;
       border: none;
       cursor: pointer;
-    }
-
-    .mini-edit {
-      background: var(--red-light);
-      color: var(--red);
-      border: 1px solid var(--red-border);
-    }
-
-    .mini-del {
-      background: #F3F4F6;
-      color: #4B5563;
-    }
-
-    .mini-call {
-      background: #DCFCE7;
-      color: #166534;
+      text-align: center;
       text-decoration: none;
-      text-align: center;
     }
 
-    .empty-state {
-      text-align: center;
-      padding: 30px 16px;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%) translateY(80px);
-      background: #111827;
-      color: var(--white);
-      padding: 12px 20px;
-      border-radius: 999px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
-      z-index: 999;
-      opacity: 0;
-      transition: all 0.25s ease;
-      white-space: nowrap;
-    }
-
-    .toast.show {
-      transform: translateX(-50%) translateY(0);
-      opacity: 1;
-    }
+    .btn-call { background: #DCFCE7; color: #166534; }
+    .btn-edit { background: var(--red-light); color: var(--red); border: 1px solid var(--red-border); }
+    .btn-del  { background: #F3F4F6; color: #374151; }
 
     .hidden {
       display: none !important;
@@ -455,60 +363,54 @@
 </head>
 <body>
 
-  <!-- Header -->
   <div class="header">
-    <div class="header-top">
+    <div class="header-inner">
       <div>
         <h1>SITE VISIT TRACKER</h1>
-        <p>Customer &amp; Site Visit Entry Log</p>
+        <p>Customer &amp; Site Visit Log</p>
       </div>
-      <div class="count-badge" id="totalBadge">Total: 0</div>
+      <div class="badge" id="totalBadge">Total: 0</div>
     </div>
   </div>
 
   <div class="container">
-    <!-- Top Tabs -->
     <div class="tabs">
-      <button type="button" class="tab-btn active" id="tabNew" onclick="switchTab('new')">+ New Entry</button>
-      <button type="button" class="tab-btn" id="tabOld" onclick="switchTab('old')">Old Entries (<span id="tabCount">0</span>)</button>
+      <button type="button" class="tab-btn active" id="tabNew" onclick="showTab('new')">+ New Entry</button>
+      <button type="button" class="tab-btn" id="tabOld" onclick="showTab('old')">Old Entries (<span id="tabCount">0</span>)</button>
     </div>
 
-    <!-- NEW / EDIT ENTRY SECTION -->
-    <div id="sectionNew">
+    <!-- NEW ENTRY TAB -->
+    <div id="viewNew">
       <div class="card">
-        <div class="card-title">
-          <span id="formHeading">New Site Visit Entry</span>
-        </div>
+        <div class="card-title" id="formTitle">New Site Visit Entry</div>
 
-        <div class="edit-banner" id="editBanner">
+        <div id="statusBox" class="status-msg"></div>
+
+        <div id="editBanner" class="edit-banner">
           <span>Editing Saved Entry</span>
-          <button type="button" class="cancel-edit-btn" onclick="cancelEdit()">Cancel Edit</button>
+          <button type="button" style="background:#92400E;color:#fff;border:none;padding:4px 9px;border-radius:6px;font-weight:700;" onclick="cancelEdit()">Cancel</button>
         </div>
 
         <input type="hidden" id="editId" value="" />
 
-        <!-- Date -->
         <div class="field">
-          <label for="visitDate">Select Date <span class="req">*</span></label>
-          <div class="date-picker-wrap" onclick="openCalendar()">
-            <input type="date" id="visitDate" onchange="updateDatePreview()" />
-            <span class="ddmmyyyy-pill" id="dateFormattedPreview">DD-MM-YYYY</span>
+          <label for="visitDate">Date <span class="req">*</span></label>
+          <div class="date-row">
+            <input type="date" id="visitDate" class="input-box" onchange="syncDateLabel()" />
+            <div class="ddmmyyyy-tag" id="dateDisplay">DD-MM-YYYY</div>
           </div>
         </div>
 
-        <!-- Customer Name -->
         <div class="field">
           <label for="customerName">Customer Name <span class="req">*</span></label>
-          <input type="text" id="customerName" class="input-box" placeholder="Enter customer full name" autocomplete="off" />
+          <input type="text" id="customerName" class="input-box" placeholder="Enter Customer Name" />
         </div>
 
-        <!-- Mobile Number -->
         <div class="field">
           <label for="mobileNumber">Mobile Number <span class="req">*</span></label>
-          <input type="tel" id="mobileNumber" class="input-box" placeholder="Enter 10-digit mobile number" maxlength="15" autocomplete="off" />
+          <input type="tel" id="mobileNumber" class="input-box" placeholder="Enter Mobile Number" maxlength="15" />
         </div>
 
-        <!-- Customer Group -->
         <div class="field">
           <label for="customerGroup">Customer Group <span class="req">*</span></label>
           <select id="customerGroup" class="input-box">
@@ -523,45 +425,38 @@
           </select>
         </div>
 
-        <!-- Requirement Department -->
         <div class="field">
           <label for="reqDepartment">Requirement Department <span class="req">*</span></label>
-          <input type="text" id="reqDepartment" class="input-box" placeholder="Enter or tap department below" autocomplete="off" />
+          <input type="text" id="reqDepartment" class="input-box" placeholder="Enter or tap department" />
           <div class="chips">
-            <span class="chip" onclick="setDept('Electrical')">Electrical</span>
-            <span class="chip" onclick="setDept('Plumbing & Sanitary')">Plumbing &amp; Sanitary</span>
-            <span class="chip" onclick="setDept('Tiles & Flooring')">Tiles &amp; Flooring</span>
-            <span class="chip" onclick="setDept('Paints')">Paints</span>
-            <span class="chip" onclick="setDept('Hardware & Tools')">Hardware &amp; Tools</span>
-            <span class="chip" onclick="setDept('Cement & Steel')">Cement &amp; Steel</span>
-            <span class="chip" onclick="setDept('Wood & Modular')">Wood &amp; Modular</span>
+            <button type="button" class="chip" onclick="pickDept('Electrical')">Electrical</button>
+            <button type="button" class="chip" onclick="pickDept('Plumbing & Sanitary')">Plumbing &amp; Sanitary</button>
+            <button type="button" class="chip" onclick="pickDept('Tiles & Flooring')">Tiles &amp; Flooring</button>
+            <button type="button" class="chip" onclick="pickDept('Paints')">Paints</button>
+            <button type="button" class="chip" onclick="pickDept('Hardware & Tools')">Hardware &amp; Tools</button>
+            <button type="button" class="chip" onclick="pickDept('Cement & Steel')">Cement &amp; Steel</button>
+            <button type="button" class="chip" onclick="pickDept('Wood & Modular')">Wood &amp; Modular</button>
           </div>
         </div>
 
-        <!-- Save Button (type="button" prevents any page refresh) -->
-        <button type="button" class="btn btn-red" id="saveBtn" onclick="saveEntry(event)">
-          SAVE SITE VISIT
-        </button>
+        <button type="button" class="btn-save" id="saveButton" onclick="handleSave()">SAVE ENTRY</button>
       </div>
+
+      <!-- Latest 3 Saved Entries Preview right below Save -->
+      <div id="recentPreview"></div>
     </div>
 
-    <!-- OLD ENTRIES SECTION -->
-    <div id="sectionOld" class="hidden">
-      <!-- Export & WhatsApp Buttons -->
+    <!-- OLD ENTRIES TAB -->
+    <div id="viewOld" class="hidden">
       <div class="action-grid">
-        <button type="button" class="btn btn-excel" onclick="exportExcel()">
-          Download Excel
-        </button>
-        <button type="button" class="btn btn-whatsapp" onclick="sendWhatsAppReport()">
-          WhatsApp Report
-        </button>
+        <button type="button" class="btn-excel" onclick="downloadExcel()">Download Excel</button>
+        <button type="button" class="btn-wa" onclick="shareWhatsApp()">WhatsApp Report</button>
       </div>
 
-      <!-- Search & Filter -->
-      <div class="card" style="padding: 14px;">
-        <input type="text" id="searchInput" class="input-box" placeholder="Search name, mobile, department..." oninput="renderEntries()" />
-        <div class="filter-grid">
-          <select id="filterGroup" class="input-box" onchange="renderEntries()">
+      <div class="card">
+        <input type="text" id="searchBox" class="input-box" placeholder="Search Name, Mobile, Dept..." onkeyup="renderAllEntries()" />
+        <div class="filter-row">
+          <select id="filterGroup" class="input-box" onchange="renderAllEntries()">
             <option value="">All Groups</option>
             <option value="Engineer">Engineer</option>
             <option value="Builder">Builder</option>
@@ -571,165 +466,235 @@
             <option value="Supervisor">Supervisor</option>
             <option value="Carpenter">Carpenter</option>
           </select>
-          <input type="date" id="filterDate" class="input-box" onchange="renderEntries()" />
+          <input type="date" id="filterDate" class="input-box" onchange="renderAllEntries()" />
         </div>
-        <button type="button" class="btn btn-outline-red" onclick="clearFilters()">Reset Filters</button>
+        <button type="button" class="btn-reset" onclick="resetFilters()">Clear Filter</button>
       </div>
 
-      <!-- Saved Cards Container -->
-      <div id="entriesList"></div>
+      <div id="allEntriesContainer"></div>
     </div>
   </div>
 
-  <!-- Toast Message -->
-  <div class="toast" id="toast">Saved Successfully!</div>
-
   <script>
-    const STORAGE_KEY = "site_visit_tracker_v3";
-    let entries = [];
+    var STORAGE_KEY = "site_visit_records_final_v1";
+    var records = [];
 
-    // Load data safely on page open
-    function loadFromStorage() {
+    function readData() {
+      var loaded = null;
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        entries = raw ? JSON.parse(raw) : [];
-        if (!Array.isArray(entries)) entries = [];
-      } catch (e) {
-        entries = [];
+        var raw = window.localStorage.getItem(STORAGE_KEY);
+        if (raw) loaded = JSON.parse(raw);
+      } catch (e) {}
+
+      if (!loaded && window.name && window.name.indexOf("SVDATA:") === 0) {
+        try {
+          loaded = JSON.parse(window.name.substring(7));
+        } catch (e) {}
       }
-      updateCounters();
-    }
 
-    // Save data safely without refresh
-    function persistToStorage() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
-      } catch (e) {
-        alert("Storage permission blocked in this browser preview. Host on GitHub Pages for permanent saving.");
-      }
-      updateCounters();
-    }
-
-    // Format YYYY-MM-DD -> DD-MM-YYYY
-    function formatToDDMMYYYY(isoDate) {
-      if (!isoDate || !isoDate.includes("-")) return "";
-      const parts = isoDate.split("-");
-      if (parts.length !== 3) return isoDate;
-      return `${parts[2]}-${parts[1]}-${parts[0]}`;
-    }
-
-    // Get Today in YYYY-MM-DD (Local Time)
-    function getTodayISO() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, "0");
-      const d = String(now.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    }
-
-    function openCalendar() {
-      const dateInput = document.getElementById("visitDate");
-      if (dateInput && typeof dateInput.showPicker === "function") {
-        try { dateInput.showPicker(); } catch (e) {}
-      }
-    }
-
-    function updateDatePreview() {
-      const val = document.getElementById("visitDate").value;
-      document.getElementById("dateFormattedPreview").textContent = val ? formatToDDMMYYYY(val) : "DD-MM-YYYY";
-    }
-
-    function setDept(deptName) {
-      document.getElementById("reqDepartment").value = deptName;
-    }
-
-    function showToast(msg) {
-      const toast = document.getElementById("toast");
-      toast.textContent = msg;
-      toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 2500);
-    }
-
-    function updateCounters() {
-      document.getElementById("totalBadge").textContent = `Total: ${entries.length}`;
-      document.getElementById("tabCount").textContent = entries.length;
-    }
-
-    function switchTab(tab) {
-      const secNew = document.getElementById("sectionNew");
-      const secOld = document.getElementById("sectionOld");
-      const tabNew = document.getElementById("tabNew");
-      const tabOld = document.getElementById("tabOld");
-
-      if (tab === "new") {
-        secNew.classList.remove("hidden");
-        secOld.classList.add("hidden");
-        tabNew.classList.add("active");
-        tabOld.classList.remove("active");
+      if (Array.isArray(loaded)) {
+        records = loaded;
       } else {
-        secNew.classList.add("hidden");
-        secOld.classList.remove("hidden");
-        tabNew.classList.remove("active");
-        tabOld.classList.add("active");
-        renderEntries();
+        records = [];
+      }
+      refreshCounts();
+    }
+
+    function writeData() {
+      var jsonStr = JSON.stringify(records);
+      try {
+        window.localStorage.setItem(STORAGE_KEY, jsonStr);
+      } catch (e) {}
+      try {
+        window.name = "SVDATA:" + jsonStr;
+      } catch (e) {}
+      refreshCounts();
+    }
+
+    function getTodayISO() {
+      var d = new Date();
+      var yyyy = d.getFullYear();
+      var mm = String(d.getMonth() + 1).padStart(2, "0");
+      var dd = String(d.getDate()).padStart(2, "0");
+      return yyyy + "-" + mm + "-" + dd;
+    }
+
+    function toDDMMYYYY(iso) {
+      if (!iso) return "";
+      var parts = iso.split("-");
+      if (parts.length !== 3) return iso;
+      return parts[2] + "-" + parts[1] + "-" + parts[0];
+    }
+
+    function syncDateLabel() {
+      var val = document.getElementById("visitDate").value;
+      document.getElementById("dateDisplay").textContent = val ? toDDMMYYYY(val) : "DD-MM-YYYY";
+    }
+
+    function pickDept(val) {
+      document.getElementById("reqDepartment").value = val;
+    }
+
+    function showStatus(msg, isError) {
+      var box = document.getElementById("statusBox");
+      box.textContent = msg;
+      box.className = "status-msg " + (isError ? "error" : "success");
+      setTimeout(function() {
+        box.className = "status-msg";
+      }, 3000);
+    }
+
+    function refreshCounts() {
+      document.getElementById("totalBadge").textContent = "Total: " + records.length;
+      document.getElementById("tabCount").textContent = records.length;
+    }
+
+    function showTab(tabName) {
+      if (tabName === "new") {
+        document.getElementById("viewNew").classList.remove("hidden");
+        document.getElementById("viewOld").classList.add("hidden");
+        document.getElementById("tabNew").classList.add("active");
+        document.getElementById("tabOld").classList.remove("active");
+        renderRecentPreview();
+      } else {
+        document.getElementById("viewNew").classList.add("hidden");
+        document.getElementById("viewOld").classList.remove("hidden");
+        document.getElementById("tabNew").classList.remove("active");
+        document.getElementById("tabOld").classList.add("active");
+        renderAllEntries();
       }
     }
 
-    // Save or Update Entry
-    function saveEntry(event) {
-      if (event) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-
-      const editId = document.getElementById("editId").value;
-      const isoDate = document.getElementById("visitDate").value;
-      const customerName = document.getElementById("customerName").value.trim();
-      const mobileNumber = document.getElementById("mobileNumber").value.trim();
-      const customerGroup = document.getElementById("customerGroup").value;
-      const reqDepartment = document.getElementById("reqDepartment").value.trim();
+    function handleSave() {
+      var editId = document.getElementById("editId").value;
+      var isoDate = document.getElementById("visitDate").value;
+      var name = document.getElementById("customerName").value.trim();
+      var mobile = document.getElementById("mobileNumber").value.trim();
+      var group = document.getElementById("customerGroup").value;
+      var dept = document.getElementById("reqDepartment").value.trim();
 
       if (!isoDate) {
-        showToast("Please select Date!");
+        showStatus("Please select Date!", true);
         return;
       }
-      if (!customerName) {
-        showToast("Please enter Customer Name!");
+      if (!name) {
+        showStatus("Please enter Customer Name!", true);
         return;
       }
-      if (!mobileNumber) {
-        showToast("Please enter Mobile Number!");
+      if (!mobile) {
+        showStatus("Please enter Mobile Number!", true);
         return;
       }
-      if (!customerGroup) {
-        showToast("Please select Customer Group!");
+      if (!group) {
+        showStatus("Please select Customer Group!", true);
         return;
       }
-      if (!reqDepartment) {
-        showToast("Please enter Requirement Department!");
+      if (!dept) {
+        showStatus("Please enter Requirement Department!", true);
         return;
       }
 
-      const formattedDate = formatToDDMMYYYY(isoDate);
+      var formattedDate = toDDMMYYYY(isoDate);
 
       if (editId) {
-        const index = entries.findIndex(item => item.id === editId);
-        if (index !== -1) {
-          entries[index] = {
-            ...entries[index],
-            isoDate,
-            date: formattedDate,
-            customerName,
-            mobileNumber,
-            customerGroup,
-            reqDepartment
-          };
+        for (var i = 0; i < records.length; i++) {
+          if (records[i].id === editId) {
+            records[i].isoDate = isoDate;
+            records[i].date = formattedDate;
+            records[i].customerName = name;
+            records[i].mobileNumber = mobile;
+            records[i].customerGroup = group;
+            records[i].reqDepartment = dept;
+            break;
+          }
         }
         cancelEdit();
-        showToast("Entry Updated!");
+        writeData();
+        renderRecentPreview();
+        showStatus("Entry Updated Successfully!", false);
       } else {
-        const newRecord = {
-          id: "SV_" + Date.now(),
-          isoDate,
+        var newItem = {
+          id: "ID_" + new Date().getTime(),
+          isoDate: isoDate,
           date: formattedDate,
-          cu
+          customerName: name,
+          mobileNumber: mobile,
+          customerGroup: group,
+          reqDepartment: dept
+        };
+        records.unshift(newItem);
+        writeData();
+        clearFormFields();
+        renderRecentPreview();
+        showStatus("Saved! Total Entries: " + records.length, false);
+      }
+    }
+
+    function clearFormFields() {
+      document.getElementById("editId").value = "";
+      document.getElementById("visitDate").value = getTodayISO();
+      syncDateLabel();
+      document.getElementById("customerName").value = "";
+      document.getElementById("mobileNumber").value = "";
+      document.getElementById("customerGroup").value = "";
+      document.getElementById("reqDepartment").value = "";
+    }
+
+    function startEdit(id) {
+      var item = null;
+      for (var i = 0; i < records.length; i++) {
+        if (records[i].id === id) {
+          item = records[i];
+          break;
+        }
+      }
+      if (!item) return;
+
+      document.getElementById("editId").value = item.id;
+      document.getElementById("visitDate").value = item.isoDate || getTodayISO();
+      syncDateLabel();
+      document.getElementById("customerName").value = item.customerName;
+      document.getElementById("mobileNumber").value = item.mobileNumber;
+      document.getElementById("customerGroup").value = item.customerGroup;
+      document.getElementById("reqDepartment").value = item.reqDepartment;
+
+      document.getElementById("formTitle").textContent = "Edit Site Visit Entry";
+      document.getElementById("saveButton").textContent = "UPDATE ENTRY";
+      document.getElementById("editBanner").classList.add("show");
+
+      showTab("new");
+      window.scrollTo(0, 0);
+    }
+
+    function cancelEdit() {
+      clearFormFields();
+      document.getElementById("formTitle").textContent = "New Site Visit Entry";
+      document.getElementById("saveButton").textContent = "SAVE ENTRY";
+      document.getElementById("editBanner").classList.remove("show");
+    }
+
+    function removeEntry(id) {
+      if (!confirm("Delete this entry?")) return;
+      records = records.filter(function(r) { return r.id !== id; });
+      writeData();
+      renderAllEntries();
+      renderRecentPreview();
+    }
+
+    function esc(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildCardHTML(item) {
+      return (
+        '<div class="entry-card">' +
+          '<div class="entry-top">' +
+            '<div class="entry-name">' + esc(item.customerName) + '</div>' +
+            '<div class="entry-date">' + esc(item.date) + '</div>' +
+          '</div>' +
+          '<div class="entry-body">' +
+            '<div><span class="group-pill">' + esc(item.customerGroup) + '</span> <strong>' + esc(item.mobileNumber) + '</strong></div
