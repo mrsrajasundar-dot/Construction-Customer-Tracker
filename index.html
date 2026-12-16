@@ -1,657 +1,244 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Site Visit Tracker</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: Arial, Helvetica, sans-serif;
-    }
-    body {
-      background: #F4F5F7;
-      color: #111827;
-      padding-bottom: 50px;
-    }
-    .header {
-      background: #D32F2F;
-      color: #FFFFFF;
-      padding: 16px;
-      border-bottom-left-radius: 18px;
-      border-bottom-right-radius: 18px;
-    }
-    .header-top {
-      max-width: 600px;
-      margin: 0 auto;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .header h1 {
-      font-size: 1.2rem;
-      font-weight: 800;
-    }
-    .header small {
-      font-size: 0.78rem;
-      opacity: 0.9;
-    }
-    .badge {
-      background: #FFFFFF;
-      color: #D32F2F;
-      font-weight: 800;
-      padding: 6px 12px;
-      border-radius: 20px;
-      font-size: 0.85rem;
-    }
-    .container {
-      max-width: 600px;
-      margin: 12px auto 0;
-      padding: 0 12px;
-    }
-    .js-status {
-      background: #FEE2E2;
-      color: #991B1B;
-      border: 1px solid #EF4444;
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-      text-align: center;
-    }
-    .js-status.ok {
-      background: #DCFCE7;
-      color: #166534;
-      border-color: #22C55E;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      background: #FFFFFF;
-      padding: 6px;
-      border-radius: 12px;
-      border: 1.5px solid #FFCDD2;
-      margin-bottom: 12px;
-    }
-    .tab-btn {
-      flex: 1;
-      border: none;
-      background: transparent;
-      color: #D32F2F;
-      font-weight: 800;
-      font-size: 0.95rem;
-      padding: 11px;
-      border-radius: 8px;
-    }
-    .tab-btn.active {
-      background: #D32F2F;
-      color: #FFFFFF;
-    }
-    .card {
-      background: #FFFFFF;
-      border: 1.5px solid #FFCDD2;
-      border-radius: 14px;
-      padding: 15px;
-      margin-bottom: 12px;
-    }
-    .card-title {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: #D32F2F;
-      margin-bottom: 12px;
-    }
-    .msg-box {
-      display: none;
-      padding: 12px;
-      border-radius: 10px;
-      font-weight: 700;
-      font-size: 0.9rem;
-      margin-bottom: 12px;
-    }
-    .msg-box.ok {
-      display: block;
-      background: #DCFCE7;
-      color: #166534;
-      border: 1.5px solid #16A34A;
-    }
-    .msg-box.err {
-      display: block;
-      background: #FEE2E2;
-      color: #991B1B;
-      border: 1.5px solid #DC2626;
-    }
-    .field {
-      margin-bottom: 12px;
-    }
-    .field label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin-bottom: 5px;
-    }
-    .input-box {
-      width: 100%;
-      padding: 12px;
-      border: 1.5px solid #CBD5E1;
-      border-radius: 10px;
-      font-size: 1rem;
-      background: #FFFFFF;
-      color: #111827;
-    }
-    .date-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    .ddmm-badge {
-      background: #FFEBEE;
-      color: #D32F2F;
-      border: 1.5px solid #FFCDD2;
-      padding: 12px 10px;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 0.86rem;
-      white-space: nowrap;
-    }
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .chip {
-      background: #FFEBEE;
-      color: #D32F2F;
-      border: 1px solid #FFCDD2;
-      padding: 6px 10px;
-      border-radius: 20px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-    .btn-save {
-      width: 100%;
-      background: #D32F2F;
-      color: #FFFFFF;
-      border: none;
-      border-radius: 12px;
-      padding: 16px;
-      font-size: 1.05rem;
-      font-weight: 800;
-      margin-top: 6px;
-      cursor: pointer;
-    }
-    .action-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .btn-excel {
-      flex: 1;
-      background: #15803D;
-      color: #FFFFFF;
-      border: none;
-      padding: 13px;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 0.9rem;
-    }
-    .btn-wa {
-      flex: 1;
-      background: #128C7E;
-      color: #FFFFFF;
-      border: none;
-      padding: 13px;
-      border-radius: 10px;
-      font-weight: 800;
-      font-size: 0.9rem;
-    }
-    .filter-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 8px;
-    }
-    .btn-reset {
-      width: 100%;
-      background: #FFFFFF;
-      color: #D32F2F;
-      border: 1.5px solid #D32F2F;
-      padding: 9px;
-      border-radius: 10px;
-      font-weight: 700;
-      margin-top: 8px;
-    }
-    .entry-card {
-      background: #FFFFFF;
-      border: 1.5px solid #FFCDD2;
-      border-left: 5px solid #D32F2F;
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-    .entry-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .entry-name {
-      font-weight: 800;
-      font-size: 1rem;
-    }
-    .entry-date {
-      background: #FFEBEE;
-      color: #D32F2F;
-      font-weight: 800;
-      font-size: 0.8rem;
-      padding: 3px 8px;
-      border-radius: 6px;
-    }
-    .entry-body {
-      margin-top: 6px;
-      font-size: 0.88rem;
-      line-height: 1.5;
-    }
-    .group-pill {
-      background: #D32F2F;
-      color: #FFFFFF;
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 12px;
-      margin-right: 5px;
-    }
-    .entry-btns {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px dashed #E5E7EB;
-    }
-    .mini-btn {
-      flex: 1;
-      padding: 8px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      border: none;
-      text-align: center;
-      text-decoration: none;
-    }
-    .btn-call { background: #DCFCE7; color: #166534; }
-    .btn-edit { background: #FFEBEE; color: #D32F2F; border: 1px solid #FFCDD2; }
-    .btn-del  { background: #F3F4F6; color: #374151; }
-    .hidden { display: none !important; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Site Visit Tracker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#F4F5F7;color:#111;padding-bottom:40px}
+.hdr{background:#D32F2F;color:#fff;padding:15px;border-radius:0 0 18px 18px;display:flex;justify-content:space-between;align-items:center}
+.hdr h1{font-size:1.15rem;font-weight:800}
+.bdg{background:#fff;color:#D32F2F;font-weight:800;padding:5px 12px;border-radius:20px;font-size:.85rem}
+.wrap{max-width:580px;margin:12px auto;padding:0 12px}
+.st{background:#FEE2E2;color:#991B1B;border:1px solid #EF4444;padding:8px;border-radius:10px;font-size:.82rem;font-weight:700;margin-bottom:10px;text-align:center}
+.st.ok{background:#DCFCE7;color:#166534;border-color:#22C55E}
+.tabs{display:flex;gap:8px;background:#fff;padding:6px;border-radius:12px;border:1.5px solid #FFCDD2;margin-bottom:12px}
+.tbtn{flex:1;border:none;background:none;color:#D32F2F;font-weight:800;font-size:.95rem;padding:10px;border-radius:8px}
+.tbtn.act{background:#D32F2F;color:#fff}
+.card{background:#fff;border:1.5px solid #FFCDD2;border-radius:14px;padding:14px;margin-bottom:12px}
+.ctitle{font-size:1rem;font-weight:800;color:#D32F2F;margin-bottom:10px}
+.msg{display:none;padding:10px;border-radius:8px;font-weight:700;font-size:.88rem;margin-bottom:10px}
+.msg.ok{display:block;background:#DCFCE7;color:#166534;border:1px solid #16A34A}
+.msg.err{display:block;background:#FEE2E2;color:#991B1B;border:1px solid #DC2626}
+.fld{margin-bottom:11px}
+.fld label{display:block;font-size:.84rem;font-weight:700;margin-bottom:4px}
+.inp{width:100%;padding:11px;border:1.5px solid #CBD5E1;border-radius:10px;font-size:1rem;background:#fff}
+.drow{display:flex;gap:8px;align-items:center}
+.dbdg{background:#FFEBEE;color:#D32F2F;border:1.5px solid #FFCDD2;padding:11px 10px;border-radius:10px;font-weight:800;font-size:.85rem;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.chip{background:#FFEBEE;color:#D32F2F;border:1px solid #FFCDD2;padding:5px 10px;border-radius:16px;font-size:.76rem;font-weight:700}
+.bsave{width:100%;background:#D32F2F;color:#fff;border:none;border-radius:12px;padding:15px;font-size:1rem;font-weight:800;margin-top:5px}
+.arow{display:flex;gap:8px;margin-bottom:10px}
+.bxl{flex:1;background:#15803D;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:800}
+.bwa{flex:1;background:#128C7E;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:800}
+.ecard{background:#fff;border:1.5px solid #FFCDD2;border-left:5px solid #D32F2F;border-radius:12px;padding:12px;margin-bottom:9px}
+.etop{display:flex;justify-content:space-between;align-items:center}
+.edate{background:#FFEBEE;color:#D32F2F;font-weight:800;font-size:.78rem;padding:3px 7px;border-radius:6px}
+.gpill{background:#D32F2F;color:#fff;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:10px;margin-right:5px}
+.ebtns{display:flex;gap:7px;margin-top:9px;padding-top:7px;border-top:1px dashed #E5E7EB}
+.mbtn{flex:1;padding:7px;border-radius:7px;font-size:.8rem;font-weight:700;border:none;text-align:center;text-decoration:none}
+.hide{display:none!important}
+</style>
 </head>
 <body>
 
-  <div class="header">
-    <div class="header-top">
-      <div>
-        <h1>SITE VISIT TRACKER</h1>
-        <small>Customer &amp; Site Visit Log</small>
-      </div>
-      <div class="badge" id="totalBadge">Total: 0</div>
-    </div>
+<div class="hdr">
+  <div><h1>SITE VISIT TRACKER</h1><small>Customer &amp; Site Visit Log</small></div>
+  <div class="bdg" id="totBdg">Total: 0</div>
+</div>
+
+<div class="wrap">
+  <div class="st" id="stBox">Loading...</div>
+
+  <div class="tabs">
+    <button type="button" class="tbtn act" id="tNew">+ New Entry</button>
+    <button type="button" class="tbtn" id="tOld">Old Entries (<span id="tCnt">0</span>)</button>
   </div>
 
-  <div class="container">
-    <!-- Status Indicator -->
-    <div class="js-status" id="jsCheck">
-      Loading App... (If this stays RED, open in Google Chrome)
-    </div>
+  <div id="vNew">
+    <div class="card">
+      <div class="ctitle" id="fTitle">New Site Visit Entry</div>
+      <div class="msg" id="mBox"></div>
+      <div class="msg" id="eBan" style="background:#FEF3C7;color:#92400E;border:1px solid #F59E0B">Editing Entry — <button type="button" id="cEdit" style="background:#92400E;color:#fff;border:none;padding:3px 8px;border-radius:5px">Cancel</button></div>
+      <input type="hidden" id="editId">
 
-    <div class="tabs">
-      <button type="button" class="tab-btn active" id="tabNew">+ New Entry</button>
-      <button type="button" class="tab-btn" id="tabOld">Old Entries (<span id="tabCount">0</span>)</button>
-    </div>
-
-    <!-- NEW ENTRY -->
-    <div id="viewNew">
-      <div class="card">
-        <div class="card-title" id="formTitle">New Site Visit Entry</div>
-        <div class="msg-box" id="msgBox"></div>
-
-        <div id="editBanner" class="msg-box" style="background:#FEF3C7;color:#92400E;border:1px solid #F59E0B;">
-          Editing Entry —
-          <button type="button" id="cancelEditBtn" style="background:#92400E;color:#fff;border:none;padding:3px 8px;border-radius:5px;font-weight:700;">Cancel</button>
+      <div class="fld">
+        <label>Date *</label>
+        <div class="drow">
+          <input type="date" id="vDate" class="inp">
+          <div class="dbdg" id="dShow">DD-MM-YYYY</div>
         </div>
-
-        <input type="hidden" id="editId" value="" />
-
-        <div class="field">
-          <label>Date *</label>
-          <div class="date-row">
-            <input type="date" id="visitDate" class="input-box" />
-            <div class="ddmm-badge" id="dateDisplay">DD-MM-YYYY</div>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>Customer Name *</label>
-          <input type="text" id="customerName" class="input-box" placeholder="Enter Customer Name" />
-        </div>
-
-        <div class="field">
-          <label>Mobile Number *</label>
-          <input type="tel" id="mobileNumber" class="input-box" placeholder="Enter Mobile Number" maxlength="15" />
-        </div>
-
-        <div class="field">
-          <label>Customer Group *</label>
-          <select id="customerGroup" class="input-box">
-            <option value="">-- Select Customer Group --</option>
-            <option value="Engineer">Engineer</option>
-            <option value="Builder">Builder</option>
-            <option value="Electrician and Plumber">Electrician and Plumber</option>
-            <option value="Owner">Owner</option>
-            <option value="Mistri">Mistri</option>
-            <option value="Supervisor">Supervisor</option>
-            <option value="Carpenter">Carpenter</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label>Requirement Department *</label>
-          <input type="text" id="reqDepartment" class="input-box" placeholder="Enter or tap department" />
-          <div class="chips" id="deptChips">
-            <button type="button" class="chip" data-dept="Electrical">Electrical</button>
-            <button type="button" class="chip" data-dept="Plumbing & Sanitary">Plumbing &amp; Sanitary</button>
-            <button type="button" class="chip" data-dept="Tiles & Flooring">Tiles &amp; Flooring</button>
-            <button type="button" class="chip" data-dept="Paints">Paints</button>
-            <button type="button" class="chip" data-dept="Hardware & Tools">Hardware &amp; Tools</button>
-            <button type="button" class="chip" data-dept="Cement & Steel">Cement &amp; Steel</button>
-            <button type="button" class="chip" data-dept="Wood & Modular">Wood &amp; Modular</button>
-          </div>
-        </div>
-
-        <button type="button" class="btn-save" id="saveButton">SAVE ENTRY</button>
       </div>
 
-      <div id="recentPreview"></div>
-    </div>
-
-    <!-- OLD ENTRIES -->
-    <div id="viewOld" class="hidden">
-      <div class="action-row">
-        <button type="button" class="btn-excel" id="excelBtn">Download Excel</button>
-        <button type="button" class="btn-wa" id="waBtn">WhatsApp Report</button>
+      <div class="fld">
+        <label>Customer Name *</label>
+        <input type="text" id="cName" class="inp" placeholder="Enter Customer Name">
       </div>
 
-      <div class="card">
-        <input type="text" id="searchBox" class="input-box" placeholder="Search Name, Mobile, Dept..." />
-        <div class="filter-row">
-          <select id="filterGroup" class="input-box">
-            <option value="">All Groups</option>
-            <option value="Engineer">Engineer</option>
-            <option value="Builder">Builder</option>
-            <option value="Electrician and Plumber">Electrician and Plumber</option>
-            <option value="Owner">Owner</option>
-            <option value="Mistri">Mistri</option>
-            <option value="Supervisor">Supervisor</option>
-            <option value="Carpenter">Carpenter</option>
-          </select>
-          <input type="date" id="filterDate" class="input-box" />
+      <div class="fld">
+        <label>Mobile Number *</label>
+        <input type="tel" id="cMob" class="inp" placeholder="Enter Mobile Number" maxlength="15">
+      </div>
+
+      <div class="fld">
+        <label>Customer Group *</label>
+        <select id="cGrp" class="inp">
+          <option value="">-- Select Customer Group --</option>
+          <option>Engineer</option>
+          <option>Builder</option>
+          <option>Electrician and Plumber</option>
+          <option>Owner</option>
+          <option>Mistri</option>
+          <option>Supervisor</option>
+          <option>Carpenter</option>
+        </select>
+      </div>
+
+      <div class="fld">
+        <label>Requirement Department *</label>
+        <input type="text" id="rDept" class="inp" placeholder="Enter or tap department">
+        <div class="chips" id="chips">
+          <button type="button" class="chip">Electrical</button>
+          <button type="button" class="chip">Plumbing &amp; Sanitary</button>
+          <button type="button" class="chip">Tiles &amp; Flooring</button>
+          <button type="button" class="chip">Paints</button>
+          <button type="button" class="chip">Hardware &amp; Tools</button>
+          <button type="button" class="chip">Cement &amp; Steel</button>
+          <button type="button" class="chip">Wood &amp; Modular</button>
         </div>
-        <button type="button" class="btn-reset" id="resetFilterBtn">Clear Filter</button>
       </div>
 
-      <div id="allEntriesContainer"></div>
+      <button type="button" class="bsave" id="sBtn">SAVE ENTRY</button>
     </div>
+    <div id="recBox"></div>
   </div>
 
-  <script>
-    window.onerror = function (msg, url, line) {
-      var box = document.getElementById("jsCheck");
-      if (box) {
-        box.className = "js-status";
-        box.textContent = "Script Error: " + msg + " (Line " + line + ")";
-      }
-    };
+  <div id="vOld" class="hide">
+    <div class="arow">
+      <button type="button" class="bxl" id="xlBtn">Download Excel</button>
+      <button type="button" class="bwa" id="waBtn">WhatsApp Report</button>
+    </div>
+    <div class="card">
+      <input type="text" id="sBox" class="inp" placeholder="Search Name, Mobile, Dept...">
+      <div class="drow" style="margin-top:8px">
+        <select id="fGrp" class="inp">
+          <option value="">All Groups</option>
+          <option>Engineer</option>
+          <option>Builder</option>
+          <option>Electrician and Plumber</option>
+          <option>Owner</option>
+          <option>Mistri</option>
+          <option>Supervisor</option>
+          <option>Carpenter</option>
+        </select>
+        <input type="date" id="fDate" class="inp">
+      </div>
+      <button type="button" id="rFlt" style="width:100%;background:#fff;color:#D32F2F;border:1.5px solid #D32F2F;padding:8px;border-radius:9px;font-weight:700;margin-top:8px">Clear Filter</button>
+    </div>
+    <div id="allBox"></div>
+  </div>
+</div>
 
-    var STORAGE_KEY = "sv_tracker_v5";
-    var records = [];
-    var storageMode = "Memory";
-
-    function initStorage() {
-      try {
-        window.localStorage.setItem("__sv_test__", "1");
-        window.localStorage.removeItem("__sv_test__");
-        storageMode = "Device Saved";
-      } catch (e) {
-        storageMode = "Session Only";
-      }
-
-      try {
-        var raw = window.localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          records = JSON.parse(raw);
-        }
-      } catch (e) {}
-
-      if (!Array.isArray(records) || records.length === 0) {
-        if (window.name && window.name.indexOf("SV5:") === 0) {
-          try {
-            records = JSON.parse(window.name.substring(4));
-          } catch (e) {}
-        }
-      }
-
-      if (!Array.isArray(records)) records = [];
-      updateBadges();
-    }
-
-    function saveStorage() {
-      var str = JSON.stringify(records);
-      try {
-        window.localStorage.setItem(STORAGE_KEY, str);
-      } catch (e) {}
-      try {
-        window.name = "SV5:" + str;
-      } catch (e) {}
-      updateBadges();
-    }
-
-    function updateBadges() {
-      document.getElementById("totalBadge").textContent = "Total: " + records.length;
-      document.getElementById("tabCount").textContent = records.length;
-      var jsBox = document.getElementById("jsCheck");
-      jsBox.className = "js-status ok";
-      jsBox.textContent = "App Ready (" + storageMode + " | Saved: " + records.length + ")";
-    }
-
-    function getTodayISO() {
-      var d = new Date();
-      var y = d.getFullYear();
-      var m = String(d.getMonth() + 1).padStart(2, "0");
-      var day = String(d.getDate()).padStart(2, "0");
-      return y + "-" + m + "-" + day;
-    }
-
-    function toDDMMYYYY(iso) {
-      if (!iso) return "";
-      var p = iso.split("-");
-      return p.length === 3 ? (p[2] + "-" + p[1] + "-" + p[0]) : iso;
-    }
-
-    function syncDateLabel() {
-      var v = document.getElementById("visitDate").value;
-      document.getElementById("dateDisplay").textContent = v ? toDDMMYYYY(v) : "DD-MM-YYYY";
-    }
-
-    function showMsg(text, isErr) {
-      var box = document.getElementById("msgBox");
-      box.textContent = text;
-      box.className = "msg-box " + (isErr ? "err" : "ok");
-      setTimeout(function () {
-        box.className = "msg-box";
-      }, 4000);
-    }
-
-    function switchTab(name) {
-      if (name === "new") {
-        document.getElementById("viewNew").classList.remove("hidden");
-        document.getElementById("viewOld").classList.add("hidden");
-        document.getElementById("tabNew").classList.add("active");
-        document.getElementById("tabOld").classList.remove("active");
-        renderRecent();
-      } else {
-        document.getElementById("viewNew").classList.add("hidden");
-        document.getElementById("viewOld").classList.remove("hidden");
-        document.getElementById("tabNew").classList.remove("active");
-        document.getElementById("tabOld").classList.add("active");
-        renderAll();
-      }
-    }
-
-    var lastSaveTime = 0;
-    function doSave(e) {
-      if (e) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
-      var now = Date.now();
-      if (now - lastSaveTime < 400) return;
-      lastSaveTime = now;
-
-      var editId = document.getElementById("editId").value;
-      var isoDate = document.getElementById("visitDate").value;
-      var name = document.getElementById("customerName").value.trim();
-      var mobile = document.getElementById("mobileNumber").value.trim();
-      var group = document.getElementById("customerGroup").value;
-      var dept = document.getElementById("reqDepartment").value.trim();
-
-      if (!isoDate) { showMsg("Select Date first!", true); return; }
-      if (!name) { showMsg("Enter Customer Name!", true); return; }
-      if (!mobile) { showMsg("Enter Mobile Number!", true); return; }
-      if (!group) { showMsg("Select Customer Group!", true); return; }
-      if (!dept) { showMsg("Enter Requirement Department!", true); return; }
-
-      var fmtDate = toDDMMYYYY(isoDate);
-
-      if (editId) {
-        for (var i = 0; i < records.length; i++) {
-          if (records[i].id === editId) {
-            records[i].isoDate = isoDate;
-            records[i].date = fmtDate;
-            records[i].customerName = name;
-            records[i].mobileNumber = mobile;
-            records[i].customerGroup = group;
-            records[i].reqDepartment = dept;
-            break;
-          }
-        }
-        cancelEdit();
-        saveStorage();
-        renderRecent();
-        showMsg("Entry Updated Successfully!", false);
-      } else {
-        records.unshift({
-          id: "SV_" + now,
-          isoDate: isoDate,
-          date: fmtDate,
-          customerName: name,
-          mobileNumber: mobile,
-          customerGroup: group,
-          reqDepartment: dept
-        });
-        saveStorage();
-        clearInputs();
-        renderRecent();
-        showMsg("SAVED! Total Entries: " + records.length, false);
-      }
-    }
-
-    function clearInputs() {
-      document.getElementById("editId").value = "";
-      document.getElementById("visitDate").value = getTodayISO();
-      syncDateLabel();
-      document.getElementById("customerName").value = "";
-      document.getElementById("mobileNumber").value = "";
-      document.getElementById("customerGroup").value = "";
-      document.getElementById("reqDepartment").value = "";
-    }
-
-    function startEdit(id) {
-      var item = null;
-      for (var i = 0; i < records.length; i++) {
-        if (records[i].id === id) { item = records[i]; break; }
-      }
-      if (!item) return;
-
-      document.getElementById("editId").value = item.id;
-      document.getElementById("visitDate").value = item.isoDate || getTodayISO();
-      syncDateLabel();
-      document.getElementById("customerName").value = item.customerName;
-      document.getElementById("mobileNumber").value = item.mobileNumber;
-      document.getElementById("customerGroup").value = item.customerGroup;
-      document.getElementById("reqDepartment").value = item.reqDepartment;
-
-      document.getElementById("formTitle").textContent = "Edit Site Visit Entry";
-      document.getElementById("saveButton").textContent = "UPDATE ENTRY";
-      document.getElementById("editBanner").style.display = "block";
-      switchTab("new");
-      window.scrollTo(0, 0);
-    }
-
-    function cancelEdit() {
-      clearInputs();
-      document.getElementById("formTitle").textContent = "New Site Visit Entry";
-      document.getElementById("saveButton").textContent = "SAVE ENTRY";
-      document.getElementById("editBanner").style.display = "none";
-    }
-
-    function deleteItem(id) {
-      records = records.filter(function (r) { return r.id !== id; });
-      saveStorage();
-      renderAll();
-      renderRecent();
-      showMsg("Entry Deleted", false);
-    }
-
-    function esc(s) {
-      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-
-    function makeCard(item) {
-      var div = document.createElement("div");
-      div.className = "entry-card";
-      div.innerHTML =
-        '<div class="entry-top">' +
-          '<div class="entry-name">' + esc(item.customerName) + '</div>' +
-          '<div class="entry-date">' + esc(item.date) + '</div>' +
-        '</div>' +
-        '<div class="entry-body">' +
-          '<div><span class="group-pill">' + esc(item.customerGroup) + '</span> <strong>' + esc(item.mobileNumber) + '</strong></div>' +
-          '<div style="margin-top:4px;">Dept: <strong>' + esc(item.reqDepartment) + '</strong></div>' +
-        '</div>' +
-        '<div class="entry-btns">' +
-          '<a class="mini-btn btn-call" href="tel:' + esc(item.mobileNumber) + '">Call</a>' +
-          '<button type="button" class="mini-btn btn-edit">Edit</button>' +
-          '<button type="button" class="mini-btn btn-del">Delete</button>' +
-        '</div>';
-
-      div.querySelector(".btn-edit").addEventListener("click", function () { startEdit(item.id); });
-      div.querySelector(".btn-del").addEventListener("click", function () { deleteItem(item.id); });
-      return div;
-    }
-
-    function renderRecent() {
-      var box = document.getElementById("recentPreview");
-      box.innerHTML = "";
-      if (records.length === 0) return;
-
-      var h = document.createElement("div");
-      h.style.cssText = "font-size:0.85rem;font-weight:800;color:#B71C1C;margin-bottom:8px;";
-      h.textContent = "Recent Saved Entries (" + records.length + ")";
-      box.appendChild(h);
-
-      for (var i = 0; i < Math.min(records.length, 3); i++) {
-        box.appendChild(makeCard(records[i]));
-      }
-    }
-
-    function getFiltered() {
-      var q = docu
+<script>
+var KEY="sv_app_v6",db=[];
+function $(id){return document.getElementById(id)}
+function todayISO(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dmy(s){if(!s)return"";var p=s.split("-");return p.length===3?p[2]+"-"+p[1]+"-"+p[0]:s}
+function syncD(){$("dShow").textContent=dmy($("vDate").value)||"DD-MM-YYYY"}
+function load(){try{var r=localStorage.getItem(KEY);db=r?JSON.parse(r):[]}catch(e){db=[]}if(!Array.isArray(db))db=[];upd()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}upd()}
+function upd(){
+  $("totBdg").textContent="Total: "+db.length;
+  $("tCnt").textContent=db.length;
+  $("stBox").className="st ok";
+  $("stBox").textContent="App Ready | Saved Entries: "+db.length;
+}
+function msg(t,err){var b=$("mBox");b.textContent=t;b.className="msg "+(err?"err":"ok");setTimeout(function(){b.className="msg"},3500)}
+function tab(w){
+  $("vNew").classList.toggle("hide",w!=="new");
+  $("vOld").classList.toggle("hide",w==="new");
+  $("tNew").classList.toggle("act",w==="new");
+  $("tOld").classList.toggle("act",w!=="new");
+  w==="new"?drawRec():drawAll();
+}
+function clr(){
+  $("editId").value="";$("vDate").value=todayISO();syncD();
+  $("cName").value="";$("cMob").value="";$("cGrp").value="";$("rDept").value="";
+}
+function cancelEd(){
+  clr();$("fTitle").textContent="New Site Visit Entry";$("sBtn").textContent="SAVE ENTRY";$("eBan").style.display="none";
+}
+function onSave(){
+  var id=$("editId").value,dt=$("vDate").value,nm=$("cName").value.trim(),mb=$("cMob").value.trim(),gr=$("cGrp").value,dp=$("rDept").value.trim();
+  if(!dt)return msg("Select Date!",1);
+  if(!nm)return msg("Enter Customer Name!",1);
+  if(!mb)return msg("Enter Mobile Number!",1);
+  if(!gr)return msg("Select Customer Group!",1);
+  if(!dp)return msg("Enter Requirement Department!",1);
+  if(id){
+    for(var i=0;i<db.length;i++)if(db[i].id===id){db[i]={id:id,iso:dt,date:dmy(dt),name:nm,mob:mb,grp:gr,dept:dp};break}
+    cancelEd();save();drawRec();msg("Entry Updated!",0);
+  }else{
+    db.unshift({id:"ID"+Date.now(),iso:dt,date:dmy(dt),name:nm,mob:mb,grp:gr,dept:dp});
+    save();clr();drawRec();msg("SAVED! Total Entries: "+db.length,0);
+  }
+}
+function card(it){
+  var d=document.createElement("div");d.className="ecard";
+  d.innerHTML='<div class="etop"><b>'+it.name+'</b><span class="edate">'+it.date+'</span></div><div style="margin-top:5px;font-size:.88rem"><span class="gpill">'+it.grp+'</span><b>'+it.mob+'</b><div style="margin-top:3px">Dept: <b>'+it.dept+'</b></div></div><div class="ebtns"><a class="mbtn" style="background:#DCFCE7;color:#166534" href="tel:'+it.mob+'">Call</a><button type="button" class="mbtn ed" style="background:#FFEBEE;color:#D32F2F">Edit</button><button type="button" class="mbtn dl" style="background:#F3F4F6;color:#374151">Delete</button></div>';
+  d.querySelector(".ed").onclick=function(){
+    $("editId").value=it.id;$("vDate").value=it.iso;syncD();$("cName").value=it.name;$("cMob").value=it.mob;$("cGrp").value=it.grp;$("rDept").value=it.dept;
+    $("fTitle").textContent="Edit Site Visit Entry";$("sBtn").textContent="UPDATE ENTRY";$("eBan").style.display="block";tab("new");window.scrollTo(0,0);
+  };
+  d.querySelector(".dl").onclick=function(){
+    db=db.filter(function(x){return x.id!==it.id});save();drawAll();drawRec();msg("Deleted!",0);
+  };
+  return d;
+}
+function drawRec(){
+  var b=$("recBox");b.innerHTML="";if(!db.length)return;
+  b.innerHTML='<div style="font-size:.84rem;font-weight:800;color:#B71C1C;margin-bottom:7px">Recent Saved ('+db.length+')</div>';
+  for(var i=0;i<Math.min(db.length,3);i++)b.appendChild(card(db[i]));
+}
+function flt(){
+  var q=$("sBox").value.trim().toLowerCase(),g=$("fGrp").value,d=$("fDate").value;
+  return db.filter(function(x){
+    return(!q||x.name.toLowerCase().indexOf(q)>-1||x.mob.indexOf(q)>-1||x.dept.toLowerCase().indexOf(q)>-1||x.grp.toLowerCase().indexOf(q)>-1)&&(!g||x.grp===g)&&(!d||x.iso===d);
+  });
+}
+function drawAll(){
+  var b=$("allBox");b.innerHTML="";var l=flt();
+  if(!l.length){b.innerHTML='<div class="card" style="text-align:center;color:#666">No entries found.</div>';return}
+  for(var i=0;i<l.length;i++)b.appendChild(card(l[i]));
+}
+$("sBtn").onclick=onSave;
+$("tNew").onclick=function(){tab("new")};
+$("tOld").onclick=function(){tab("old")};
+$("vDate").onchange=syncD;
+$("cEdit").onclick=cancelEd;
+$("sBox").oninput=drawAll;
+$("fGrp").onchange=drawAll;
+$("fDate").onchange=drawAll;
+$("rFlt").onclick=function(){$("sBox").value="";$("fGrp").value="";$("fDate").value="";drawAll()};
+var ch=$("chips").querySelectorAll(".chip");
+for(var i=0;i<ch.length;i++)ch[i].onclick=function(){$("rDept").value=this.textContent};
+$("xlBtn").onclick=function(){
+  var l=flt();if(!l.length)return alert("No entries!");
+  var h='<table border="1"><tr><th>S.No</th><th>Date</th><th>Customer Name</th><th>Mobile Number</th><th>Customer Group</th><th>Requirement Department</th></tr>';
+  for(var i=0;i<l.length;i++)h+='<tr><td>'+(i+1)+'</td><td>'+l[i].date+'</td><td>'+l[i].name+'</td><td>'+l[i].mob+'</td><td>'+l[i].grp+'</td><td>'+l[i].dept+'</td></tr>';
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([h+'</table>'],{type:"application/vnd.ms-excel"}));a.download="Site_Visit_Report_"+dmy(todayISO())+".xls";a.click();
+};
+$("waBtn").onclick=function(){
+  var l=flt();if(!l.length)return alert("No entries!");
+  var c={};l.forEach(function(x){c[x.grp]=(c[x.grp]||0)+1});
+  var m="*SITE VISIT REPORT*\nDate: "+dmy(todayISO())+"\nTotal Visits: "+l.length+"\n----------------\n*Group Summary:*\n";
+  Object.keys(c).forEach(function(k){m+="• "+k+": "+c[k]+"\n"});
+  m+="----------------\n*Customer Details:*\n\n";
+  l.forEach(function(x,i){m+=(i+1)+". *"+x.name+"* ("+x.grp+")\n   Date: "+x.date+"\n   Mob: "+x.mob+"\n   Dept: "+x.dept+"\n\n"});
+  window.open("https://wa.me/?text="+encodeURIComponent(m.trim()),"_blank");
+};
+$("vDate").value=todayISO();syncD();load();drawRec();
+</script>
+</body>
+</html>
