@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Site Visit Tracker</title>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
   <style>
     :root {
       --red: #D32F2F;
@@ -117,10 +116,10 @@
 
     .status-msg {
       display: none;
-      padding: 11px 14px;
+      padding: 12px 14px;
       border-radius: 10px;
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       margin-bottom: 12px;
     }
 
@@ -128,14 +127,14 @@
       display: block;
       background: #DCFCE7;
       color: #166534;
-      border: 1px solid #86EFAC;
+      border: 1.5px solid #22C55E;
     }
 
     .status-msg.error {
       display: block;
       background: #FEE2E2;
       color: #991B1B;
-      border: 1px solid #FCA5A5;
+      border: 1.5px solid #EF4444;
     }
 
     .edit-banner {
@@ -375,8 +374,8 @@
 
   <div class="container">
     <div class="tabs">
-      <button type="button" class="tab-btn active" id="tabNew" onclick="showTab('new')">+ New Entry</button>
-      <button type="button" class="tab-btn" id="tabOld" onclick="showTab('old')">Old Entries (<span id="tabCount">0</span>)</button>
+      <button type="button" class="tab-btn active" id="tabNew">+ New Entry</button>
+      <button type="button" class="tab-btn" id="tabOld">Old Entries (<span id="tabCount">0</span>)</button>
     </div>
 
     <!-- NEW ENTRY TAB -->
@@ -388,7 +387,7 @@
 
         <div id="editBanner" class="edit-banner">
           <span>Editing Saved Entry</span>
-          <button type="button" style="background:#92400E;color:#fff;border:none;padding:4px 9px;border-radius:6px;font-weight:700;" onclick="cancelEdit()">Cancel</button>
+          <button type="button" id="cancelEditBtn" style="background:#92400E;color:#fff;border:none;padding:4px 9px;border-radius:6px;font-weight:700;cursor:pointer;">Cancel</button>
         </div>
 
         <input type="hidden" id="editId" value="" />
@@ -396,7 +395,7 @@
         <div class="field">
           <label for="visitDate">Date <span class="req">*</span></label>
           <div class="date-row">
-            <input type="date" id="visitDate" class="input-box" onchange="syncDateLabel()" />
+            <input type="date" id="visitDate" class="input-box" />
             <div class="ddmmyyyy-tag" id="dateDisplay">DD-MM-YYYY</div>
           </div>
         </div>
@@ -428,35 +427,35 @@
         <div class="field">
           <label for="reqDepartment">Requirement Department <span class="req">*</span></label>
           <input type="text" id="reqDepartment" class="input-box" placeholder="Enter or tap department" />
-          <div class="chips">
-            <button type="button" class="chip" onclick="pickDept('Electrical')">Electrical</button>
-            <button type="button" class="chip" onclick="pickDept('Plumbing & Sanitary')">Plumbing &amp; Sanitary</button>
-            <button type="button" class="chip" onclick="pickDept('Tiles & Flooring')">Tiles &amp; Flooring</button>
-            <button type="button" class="chip" onclick="pickDept('Paints')">Paints</button>
-            <button type="button" class="chip" onclick="pickDept('Hardware & Tools')">Hardware &amp; Tools</button>
-            <button type="button" class="chip" onclick="pickDept('Cement & Steel')">Cement &amp; Steel</button>
-            <button type="button" class="chip" onclick="pickDept('Wood & Modular')">Wood &amp; Modular</button>
+          <div class="chips" id="deptChips">
+            <button type="button" class="chip" data-dept="Electrical">Electrical</button>
+            <button type="button" class="chip" data-dept="Plumbing & Sanitary">Plumbing &amp; Sanitary</button>
+            <button type="button" class="chip" data-dept="Tiles & Flooring">Tiles &amp; Flooring</button>
+            <button type="button" class="chip" data-dept="Paints">Paints</button>
+            <button type="button" class="chip" data-dept="Hardware & Tools">Hardware &amp; Tools</button>
+            <button type="button" class="chip" data-dept="Cement & Steel">Cement &amp; Steel</button>
+            <button type="button" class="chip" data-dept="Wood & Modular">Wood &amp; Modular</button>
           </div>
         </div>
 
-        <button type="button" class="btn-save" id="saveButton" onclick="handleSave()">SAVE ENTRY</button>
+        <button type="button" class="btn-save" id="saveButton">SAVE ENTRY</button>
       </div>
 
-      <!-- Latest 3 Saved Entries Preview right below Save -->
+      <!-- Latest 3 Saved Entries Preview -->
       <div id="recentPreview"></div>
     </div>
 
     <!-- OLD ENTRIES TAB -->
     <div id="viewOld" class="hidden">
       <div class="action-grid">
-        <button type="button" class="btn-excel" onclick="downloadExcel()">Download Excel</button>
-        <button type="button" class="btn-wa" onclick="shareWhatsApp()">WhatsApp Report</button>
+        <button type="button" class="btn-excel" id="excelBtn">Download Excel</button>
+        <button type="button" class="btn-wa" id="waBtn">WhatsApp Report</button>
       </div>
 
       <div class="card">
-        <input type="text" id="searchBox" class="input-box" placeholder="Search Name, Mobile, Dept..." onkeyup="renderAllEntries()" />
+        <input type="text" id="searchBox" class="input-box" placeholder="Search Name, Mobile, Dept..." />
         <div class="filter-row">
-          <select id="filterGroup" class="input-box" onchange="renderAllEntries()">
+          <select id="filterGroup" class="input-box">
             <option value="">All Groups</option>
             <option value="Engineer">Engineer</option>
             <option value="Builder">Builder</option>
@@ -466,9 +465,9 @@
             <option value="Supervisor">Supervisor</option>
             <option value="Carpenter">Carpenter</option>
           </select>
-          <input type="date" id="filterDate" class="input-box" onchange="renderAllEntries()" />
+          <input type="date" id="filterDate" class="input-box" />
         </div>
-        <button type="button" class="btn-reset" onclick="resetFilters()">Clear Filter</button>
+        <button type="button" class="btn-reset" id="resetFilterBtn">Clear Filter</button>
       </div>
 
       <div id="allEntriesContainer"></div>
@@ -476,225 +475,221 @@
   </div>
 
   <script>
-    var STORAGE_KEY = "site_visit_records_final_v1";
-    var records = [];
+    (function () {
+      var STORAGE_KEY = "site_visit_records_clean_v1";
+      var records = [];
 
-    function readData() {
-      var loaded = null;
-      try {
-        var raw = window.localStorage.getItem(STORAGE_KEY);
-        if (raw) loaded = JSON.parse(raw);
-      } catch (e) {}
-
-      if (!loaded && window.name && window.name.indexOf("SVDATA:") === 0) {
+      function readData() {
+        var loaded = null;
         try {
-          loaded = JSON.parse(window.name.substring(7));
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) loaded = JSON.parse(raw);
         } catch (e) {}
+
+        if (!loaded && window.name && window.name.indexOf("SVDATA:") === 0) {
+          try {
+            loaded = JSON.parse(window.name.substring(7));
+          } catch (e) {}
+        }
+
+        records = Array.isArray(loaded) ? loaded : [];
+        refreshCounts();
       }
 
-      if (Array.isArray(loaded)) {
-        records = loaded;
-      } else {
-        records = [];
-      }
-      refreshCounts();
-    }
-
-    function writeData() {
-      var jsonStr = JSON.stringify(records);
-      try {
-        window.localStorage.setItem(STORAGE_KEY, jsonStr);
-      } catch (e) {}
-      try {
-        window.name = "SVDATA:" + jsonStr;
-      } catch (e) {}
-      refreshCounts();
-    }
-
-    function getTodayISO() {
-      var d = new Date();
-      var yyyy = d.getFullYear();
-      var mm = String(d.getMonth() + 1).padStart(2, "0");
-      var dd = String(d.getDate()).padStart(2, "0");
-      return yyyy + "-" + mm + "-" + dd;
-    }
-
-    function toDDMMYYYY(iso) {
-      if (!iso) return "";
-      var parts = iso.split("-");
-      if (parts.length !== 3) return iso;
-      return parts[2] + "-" + parts[1] + "-" + parts[0];
-    }
-
-    function syncDateLabel() {
-      var val = document.getElementById("visitDate").value;
-      document.getElementById("dateDisplay").textContent = val ? toDDMMYYYY(val) : "DD-MM-YYYY";
-    }
-
-    function pickDept(val) {
-      document.getElementById("reqDepartment").value = val;
-    }
-
-    function showStatus(msg, isError) {
-      var box = document.getElementById("statusBox");
-      box.textContent = msg;
-      box.className = "status-msg " + (isError ? "error" : "success");
-      setTimeout(function() {
-        box.className = "status-msg";
-      }, 3000);
-    }
-
-    function refreshCounts() {
-      document.getElementById("totalBadge").textContent = "Total: " + records.length;
-      document.getElementById("tabCount").textContent = records.length;
-    }
-
-    function showTab(tabName) {
-      if (tabName === "new") {
-        document.getElementById("viewNew").classList.remove("hidden");
-        document.getElementById("viewOld").classList.add("hidden");
-        document.getElementById("tabNew").classList.add("active");
-        document.getElementById("tabOld").classList.remove("active");
-        renderRecentPreview();
-      } else {
-        document.getElementById("viewNew").classList.add("hidden");
-        document.getElementById("viewOld").classList.remove("hidden");
-        document.getElementById("tabNew").classList.remove("active");
-        document.getElementById("tabOld").classList.add("active");
-        renderAllEntries();
-      }
-    }
-
-    function handleSave() {
-      var editId = document.getElementById("editId").value;
-      var isoDate = document.getElementById("visitDate").value;
-      var name = document.getElementById("customerName").value.trim();
-      var mobile = document.getElementById("mobileNumber").value.trim();
-      var group = document.getElementById("customerGroup").value;
-      var dept = document.getElementById("reqDepartment").value.trim();
-
-      if (!isoDate) {
-        showStatus("Please select Date!", true);
-        return;
-      }
-      if (!name) {
-        showStatus("Please enter Customer Name!", true);
-        return;
-      }
-      if (!mobile) {
-        showStatus("Please enter Mobile Number!", true);
-        return;
-      }
-      if (!group) {
-        showStatus("Please select Customer Group!", true);
-        return;
-      }
-      if (!dept) {
-        showStatus("Please enter Requirement Department!", true);
-        return;
+      function writeData() {
+        var jsonStr = JSON.stringify(records);
+        try {
+          window.localStorage.setItem(STORAGE_KEY, jsonStr);
+        } catch (e) {}
+        try {
+          window.name = "SVDATA:" + jsonStr;
+        } catch (e) {}
+        refreshCounts();
       }
 
-      var formattedDate = toDDMMYYYY(isoDate);
+      function getTodayISO() {
+        var d = new Date();
+        var yyyy = d.getFullYear();
+        var mm = String(d.getMonth() + 1).padStart(2, "0");
+        var dd = String(d.getDate()).padStart(2, "0");
+        return yyyy + "-" + mm + "-" + dd;
+      }
 
-      if (editId) {
+      function toDDMMYYYY(iso) {
+        if (!iso) return "";
+        var parts = iso.split("-");
+        if (parts.length !== 3) return iso;
+        return parts[2] + "-" + parts[1] + "-" + parts[0];
+      }
+
+      function syncDateLabel() {
+        var val = document.getElementById("visitDate").value;
+        document.getElementById("dateDisplay").textContent = val ? toDDMMYYYY(val) : "DD-MM-YYYY";
+      }
+
+      function showStatus(msg, isError) {
+        var box = document.getElementById("statusBox");
+        box.textContent = msg;
+        box.className = "status-msg " + (isError ? "error" : "success");
+        setTimeout(function () {
+          box.className = "status-msg";
+        }, 3500);
+      }
+
+      function refreshCounts() {
+        document.getElementById("totalBadge").textContent = "Total: " + records.length;
+        document.getElementById("tabCount").textContent = records.length;
+      }
+
+      function showTab(tabName) {
+        if (tabName === "new") {
+          document.getElementById("viewNew").classList.remove("hidden");
+          document.getElementById("viewOld").classList.add("hidden");
+          document.getElementById("tabNew").classList.add("active");
+          document.getElementById("tabOld").classList.remove("active");
+          renderRecentPreview();
+        } else {
+          document.getElementById("viewNew").classList.add("hidden");
+          document.getElementById("viewOld").classList.remove("hidden");
+          document.getElementById("tabNew").classList.remove("active");
+          document.getElementById("tabOld").classList.add("active");
+          renderAllEntries();
+        }
+      }
+
+      function handleSave() {
+        var editId = document.getElementById("editId").value;
+        var isoDate = document.getElementById("visitDate").value;
+        var name = document.getElementById("customerName").value.trim();
+        var mobile = document.getElementById("mobileNumber").value.trim();
+        var group = document.getElementById("customerGroup").value;
+        var dept = document.getElementById("reqDepartment").value.trim();
+
+        if (!isoDate) {
+          showStatus("Please select Date!", true);
+          return;
+        }
+        if (!name) {
+          showStatus("Please enter Customer Name!", true);
+          return;
+        }
+        if (!mobile) {
+          showStatus("Please enter Mobile Number!", true);
+          return;
+        }
+        if (!group) {
+          showStatus("Please select Customer Group!", true);
+          return;
+        }
+        if (!dept) {
+          showStatus("Please enter Requirement Department!", true);
+          return;
+        }
+
+        var formattedDate = toDDMMYYYY(isoDate);
+
+        if (editId) {
+          for (var i = 0; i < records.length; i++) {
+            if (records[i].id === editId) {
+              records[i].isoDate = isoDate;
+              records[i].date = formattedDate;
+              records[i].customerName = name;
+              records[i].mobileNumber = mobile;
+              records[i].customerGroup = group;
+              records[i].reqDepartment = dept;
+              break;
+            }
+          }
+          cancelEdit();
+          writeData();
+          renderRecentPreview();
+          showStatus("Entry Updated Successfully!", false);
+        } else {
+          var newItem = {
+            id: "ID_" + new Date().getTime(),
+            isoDate: isoDate,
+            date: formattedDate,
+            customerName: name,
+            mobileNumber: mobile,
+            customerGroup: group,
+            reqDepartment: dept
+          };
+          records.unshift(newItem);
+          writeData();
+          clearFormFields();
+          renderRecentPreview();
+          showStatus("Saved! Entry added (" + records.length + " total)", false);
+        }
+      }
+
+      function clearFormFields() {
+        document.getElementById("editId").value = "";
+        document.getElementById("visitDate").value = getTodayISO();
+        syncDateLabel();
+        document.getElementById("customerName").value = "";
+        document.getElementById("mobileNumber").value = "";
+        document.getElementById("customerGroup").value = "";
+        document.getElementById("reqDepartment").value = "";
+      }
+
+      function startEdit(id) {
+        var item = null;
         for (var i = 0; i < records.length; i++) {
-          if (records[i].id === editId) {
-            records[i].isoDate = isoDate;
-            records[i].date = formattedDate;
-            records[i].customerName = name;
-            records[i].mobileNumber = mobile;
-            records[i].customerGroup = group;
-            records[i].reqDepartment = dept;
+          if (records[i].id === id) {
+            item = records[i];
             break;
           }
         }
-        cancelEdit();
-        writeData();
-        renderRecentPreview();
-        showStatus("Entry Updated Successfully!", false);
-      } else {
-        var newItem = {
-          id: "ID_" + new Date().getTime(),
-          isoDate: isoDate,
-          date: formattedDate,
-          customerName: name,
-          mobileNumber: mobile,
-          customerGroup: group,
-          reqDepartment: dept
-        };
-        records.unshift(newItem);
-        writeData();
+        if (!item) return;
+
+        document.getElementById("editId").value = item.id;
+        document.getElementById("visitDate").value = item.isoDate || getTodayISO();
+        syncDateLabel();
+        document.getElementById("customerName").value = item.customerName;
+        document.getElementById("mobileNumber").value = item.mobileNumber;
+        document.getElementById("customerGroup").value = item.customerGroup;
+        document.getElementById("reqDepartment").value = item.reqDepartment;
+
+        document.getElementById("formTitle").textContent = "Edit Site Visit Entry";
+        document.getElementById("saveButton").textContent = "UPDATE ENTRY";
+        document.getElementById("editBanner").classList.add("show");
+
+        showTab("new");
+        window.scrollTo(0, 0);
+      }
+
+      function cancelEdit() {
         clearFormFields();
+        document.getElementById("formTitle").textContent = "New Site Visit Entry";
+        document.getElementById("saveButton").textContent = "SAVE ENTRY";
+        document.getElementById("editBanner").classList.remove("show");
+      }
+
+      function removeEntry(id) {
+        if (!confirm("Delete this entry?")) return;
+        records = records.filter(function (r) { return r.id !== id; });
+        writeData();
+        renderAllEntries();
         renderRecentPreview();
-        showStatus("Saved! Total Entries: " + records.length, false);
       }
-    }
 
-    function clearFormFields() {
-      document.getElementById("editId").value = "";
-      document.getElementById("visitDate").value = getTodayISO();
-      syncDateLabel();
-      document.getElementById("customerName").value = "";
-      document.getElementById("mobileNumber").value = "";
-      document.getElementById("customerGroup").value = "";
-      document.getElementById("reqDepartment").value = "";
-    }
-
-    function startEdit(id) {
-      var item = null;
-      for (var i = 0; i < records.length; i++) {
-        if (records[i].id === id) {
-          item = records[i];
-          break;
-        }
+      function esc(text) {
+        return String(text || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
       }
-      if (!item) return;
 
-      document.getElementById("editId").value = item.id;
-      document.getElementById("visitDate").value = item.isoDate || getTodayISO();
-      syncDateLabel();
-      document.getElementById("customerName").value = item.customerName;
-      document.getElementById("mobileNumber").value = item.mobileNumber;
-      document.getElementById("customerGroup").value = item.customerGroup;
-      document.getElementById("reqDepartment").value = item.reqDepartment;
+      function createCardElement(item) {
+        var card = document.createElement("div");
+        card.className = "entry-card";
 
-      document.getElementById("formTitle").textContent = "Edit Site Visit Entry";
-      document.getElementById("saveButton").textContent = "UPDATE ENTRY";
-      document.getElementById("editBanner").classList.add("show");
-
-      showTab("new");
-      window.scrollTo(0, 0);
-    }
-
-    function cancelEdit() {
-      clearFormFields();
-      document.getElementById("formTitle").textContent = "New Site Visit Entry";
-      document.getElementById("saveButton").textContent = "SAVE ENTRY";
-      document.getElementById("editBanner").classList.remove("show");
-    }
-
-    function removeEntry(id) {
-      if (!confirm("Delete this entry?")) return;
-      records = records.filter(function(r) { return r.id !== id; });
-      writeData();
-      renderAllEntries();
-      renderRecentPreview();
-    }
-
-    function esc(text) {
-      return String(text || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function buildCardHTML(item) {
-      return (
-        '<div class="entry-card">' +
+        card.innerHTML =
           '<div class="entry-top">' +
             '<div class="entry-name">' + esc(item.customerName) + '</div>' +
             '<div class="entry-date">' + esc(item.date) + '</div>' +
           '</div>' +
           '<div class="entry-body">' +
-            '<div><span class="group-pill">' + esc(item.customerGroup) + '</span> <strong>' + esc(item.mobileNumber) + '</strong></div
+            '<div><span class="group-pill">' + esc(item.customerGroup) + '</span> <strong>' + esc(item.mobileNumber) + '</strong></div>' +
+            '<div style="margin-top:4px;">Dept: <
